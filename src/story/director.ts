@@ -1,4 +1,5 @@
 import gsap from 'gsap'
+import { record } from './dossier'
 import * as THREE from 'three'
 import type { LineId, Mixer } from '../audio/mixer'
 import type { UI } from '../ui/ui'
@@ -94,7 +95,7 @@ export class Director extends Act {
     const f = this.s.post.final.uniforms; if (this.reduced) await this.tween(this.fade, { v: 0, duration: 0.8 }); else { rig.speed = 5; gsap.to(f.aberration, { value: 0.16, duration: 2.4, ease: 'power2.in' }); gsap.to(f.flash, { value: 2.2, duration: 1.0, delay: 1.7, ease: 'power2.in' }); gsap.to(rig.goal, { fov: 82, duration: 2.6, ease: 'power2.in' }); await this.tween(rig.goal.pos, { z: -3.2, duration: 2.7, ease: 'power3.in' }) }
     const n = this.s.worlds.filter(w => w.found).length, st = this.stats, L = [n === 5 ? 'Cinq boules ouvertes sur cinq. Indiscrétion complète.' : `${n} boule${n > 1 ? 's' : ''} ouverte${n > 1 ? 's' : ''} sur cinq. Les autres t’ont vu passer.`]
     if (st.star) L.push(`Fusibles grillés : ${st.star}.`); if (st.moon) L.push('Lune de location : cassée. La caution ne sera pas rendue.'); if (st.shakes) L.push(`Sapin secoué ${st.shakes} fois. Il s’en souviendra.`); if (st.hidden) L.push('Lutine dérangée en plein télétravail.')
-    if (!st.moon) L.push('Un détail cloche dans le ciel. Tu ne l’as pas tiré assez fort.'); this.state = 'end'; this.ui.report({ title: 'Fin du premier acte', text: 'Derrière la lumière, il y a l’atelier. Derrière l’atelier, il y a un formulaire. Il fait chaud, ça gargouille, et le sol est un peu mou.', lines: L, next: 'Descendre à l’atelier' }); this.ui.set('end'); this.mix.swell(0.4, 2); dispatchEvent(new Event('noel:interlude'))
+    if (!st.moon) L.push('Un détail cloche dans le ciel. Tu ne l’as pas tiré assez fort.'); this.state = 'end'; this.ui.report({ title: 'Fin du premier acte', text: 'Derrière la lumière, il y a l’atelier. Derrière l’atelier, il y a un formulaire. Il fait chaud, ça gargouille, et le sol est un peu mou.', lines: L, next: 'Descendre à l’atelier' }); this.ui.set('end'); this.mix.swell(0.4, 2); record({ act1: { ...st, worlds: n } }); dispatchEvent(new CustomEvent('noel:interlude', { detail: 2 }))
   }
   again() { const f = this.s.post.final.uniforms; f.flash.value = 0; f.aberration.value = 0; this.fade.v = 1; this.finished = false; this.stats = { shakes: 0, star: 0, moon: this.stats.moon, pokes: 0, hidden: 0 }; this.s.worlds.forEach(w => { w.found = false; w.hover.value = 0 }); this.focused = -1; this.ui.unmark(); this.start(!this.mix.muted) }
 

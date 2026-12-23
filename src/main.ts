@@ -27,21 +27,24 @@ async function boot() {
   await stage.build(); await settled(30000, k => ui.loading(`On réveille le sapin… ${Math.round(k * 100)} %`))
   const forest = new Director(stage, rig, mixer, ui); let dir: Act = forest, reduced = motion.matches; forest.setReduced(reduced)
 
-  // --- acts: the workshop is a separate download, built while the visitor reads the interlude
-  let shop: Promise<import('./workshop/director').WorkshopDirector> | null = null, going = false
-  const workshop = () => shop ??= (async () => {
-    const [{ Workshop }, { WorkshopDirector }] = await Promise.all([import('./workshop/workshop'), import('./workshop/director')])
-    const w = new Workshop(q, renderer, stage); await w.build(); await settled(25000, k => { if (going) ui.loading(`Digestion en cours… ${Math.round(k * 100)} %`) }); const d = new WorkshopDirector(w, post, rig, mixer, ui); await renderer.compileAsync(w.scene, cam).catch(() => {}); if (import.meta.env.DEV) Object.assign((window as unknown as { noel: object }).noel, { w, shop: d }); return d
-  })().catch(e => { shop = null; throw e })
-  const enterWorkshop = async (sound: boolean) => {
-    if (going) return; going = true; ui.loading('Digestion en cours…')
-    try { const d = await workshop(); forest.leave(); dir = d; d.setReduced(reduced); resize(); localStorage.setItem('noel.act', '2'); d.start(sound) }
-    catch (e) { console.error('[noel]', e); ui.loading(null); ui.notice('L’atelier refuse de s’ouvrir. Vérifie ta connexion et réessaie.') } finally { going = false }
+  // --- acts: each one is a separate download, fetched and built while the visitor reads the interlude
+  let going = false; const dev = (o: object) => { if (import.meta.env.DEV) Object.assign((window as unknown as { noel: object }).noel, o) }, built = new Map<number, Promise<Act & { start(sound?: boolean): void }>>()
+  const LATER: Record<number, { wait: string; fail: string; build(ready: () => Promise<void>): Promise<Act & { start(sound?: boolean): void }> }> = {
+    2: { wait: 'Digestion en cours…', fail: 'L’atelier refuse de s’ouvrir.', async build(ready) { const [{ Workshop }, { WorkshopDirector }] = await Promise.all([import('./workshop/workshop'), import('./workshop/director')]), w = new Workshop(q, renderer, stage); await w.build(); await ready(); const d = new WorkshopDirector(w, post, rig, mixer, ui); dev({ w, shop: d }); return d } },
+    3: { wait: 'Le jury cherche ses chaises…', fail: 'Le tribunal est introuvable.', async build(ready) { const [{ Court }, { CourtDirector }] = await Promise.all([import('./court/court'), import('./court/director')]), c = new Court(q, renderer, stage); await c.build(); await ready(); const d = new CourtDirector(c, post, rig, mixer, ui); dev({ c, court: d }); return d } },
+  }
+  const prepare = (n: number) => { const x = LATER[n]; if (!built.has(n)) built.set(n, x.build(() => settled(25000, k => { if (going) ui.loading(`${x.wait} ${Math.round(k * 100)} %`) })).then(async d => { await renderer.compileAsync(d.scene, cam).catch(() => {}); return d }).catch(e => { built.delete(n); throw e })); return built.get(n)! }
+  const enterAct = async (n: number, sound: boolean) => {
+    if (going) return; going = true; ui.loading(LATER[n].wait)
+    try { const d = await prepare(n); dir.leave(); dir = d; d.setReduced(reduced); resize(); try { localStorage.setItem('noel.act', String(Math.max(n, +(localStorage.getItem('noel.act') ?? 1)))) } catch { /* private mode */ } d.start(sound) }
+    catch (e) { console.error('[noel]', e); ui.loading(null); ui.notice(`${LATER[n].fail} Vérifie ta connexion et réessaie.`) } finally { going = false }
   }
   const enterForest = () => { if (dir !== forest) { dir.leave(); mixer.setPlace('forest') } dir = forest; ui.setTokens('orb', ORBS.map((color, i) => ({ name: `Boule ${i + 1}`, color }))); ui.setInvite('Entrer dans l’aventure'); forest.setReduced(reduced); forest.again() }
-  Object.assign(ui.on, { start: (s: boolean, act: 1 | 2) => { mixer.unlock(!s); if (act === 2) void enterWorkshop(s); else forest.start(s) }, enter: () => dir.enter(), skip: () => dir.skip(), back: () => dir.back(), orb: (i: number) => dir.token(i), again: () => dir.again(), next: () => { if (dir === forest) void enterWorkshop(!mixer.muted); else enterForest() }, motion: (v: boolean) => { reduced = v; dir.setReduced(v) } })
-  addEventListener('noel:interlude', () => void workshop().catch(() => {}))
-  if (localStorage.getItem('noel.act') === '2' || new URLSearchParams(location.search).get('acte') === '2') ui.unlockAct2()
+  const number = () => { for (const [n, p] of built) if (acts.get(p) === dir) return n; return 1 }, acts = new Map<Promise<Act>, Act>()
+  const next = async () => { for (const p of built.values()) acts.set(p, await p.catch(() => forest)); const n = number() + 1; if (LATER[n]) void enterAct(n, !mixer.muted); else enterForest() }
+  Object.assign(ui.on, { start: (s: boolean, act: number) => { mixer.unlock(!s); if (act > 1) void enterAct(act, s); else forest.start(s) }, choose: (i: number) => dir.choose(i), enter: () => dir.enter(), skip: () => dir.skip(), back: () => dir.back(), orb: (i: number) => dir.token(i), again: () => dir.again(), next: () => void next(), motion: (v: boolean) => { reduced = v; dir.setReduced(v) } })
+  addEventListener('noel:interlude', e => void prepare((e as CustomEvent<number>).detail).catch(() => {}))
+  let reached = 1; try { reached = +(localStorage.getItem('noel.act') ?? 1) } catch { /* private mode */ } ui.unlock(Math.max(reached, +(new URLSearchParams(location.search).get('acte') ?? 1)))
 
   const cap = Math.min(q.maxScale, devicePixelRatio), gov = new Governor(Math.min(q.minScale, cap), cap)
   const resize = () => { const w = innerWidth, h = innerHeight, s = gov.scale; renderer.setSize(w, h, false); renderer.setPixelRatio(1); canvas.width = Math.round(w * cap); canvas.height = Math.round(h * cap); renderer.setViewport(0, 0, canvas.width, canvas.height); post.resize(Math.round(w * s), Math.round(h * s), w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); const px = h * s / (2 * Math.tan(25 * Math.PI / 180)); dir.resize(px) }
@@ -73,6 +76,6 @@ async function boot() {
   }
   await renderer.compileAsync(stage.scene, cam).catch(() => {}); frame(0.016); ui.set('threshold')
   renderer.setAnimationLoop(now => { const dt = Math.min(0.1, (now - last) / 1000); if (!document.hidden && gov.tick((now - last) / 1000)) resize(); last = now; if (document.body.dataset.state !== 'end') frame(dt) })
-  if (import.meta.env.DEV) Object.assign(window, { noel: { stage, rig, get dir() { return dir }, enterWorkshop, cam, U, gov, q, gpu, auto, renderer, mixer, frame, THREE } })
+  if (import.meta.env.DEV) Object.assign(window, { noel: { stage, rig, get dir() { return dir }, enterAct, cam, U, gov, q, gpu, auto, renderer, mixer, frame, THREE } })
 }
 void boot().catch(e => { console.error(e); ui.fatal('Un lutin a débranché quelque chose.', 'La scène n’a pas pu se charger. Recharge la page.') })

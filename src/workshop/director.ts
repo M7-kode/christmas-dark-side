@@ -1,4 +1,5 @@
 import gsap from 'gsap'
+import { record } from '../story/dossier'
 import * as THREE from 'three'
 import type { LineId, Mixer } from '../audio/mixer'
 import type { UI } from '../ui/ui'
@@ -129,7 +130,7 @@ export class WorkshopDirector extends Act {
     w.wrapper.reach = 0; await this.go(shot([0, 3.1, 1.2], [0, 3.5, -8.5], 44), 1.6); mix.play('whump'); mix.machines(0.8, 0.6); w.line.speed = 0.6; gsap.to(w.wrapper, { reach: 1, duration: 1.0, ease: 'back.out(1.6)' }); await this.wait(0.9); if (!this.reduced) { rig.speed = 3; gsap.to(rig.goal.pos, { y: 3.3, z: -4.9, duration: 1.7, ease: 'power2.in' }) } await this.wait(this.reduced ? 0.2 : 1.2)
     mix.play('wrap'); await this.tween(this.wrap, { k: 1, duration: this.reduced ? 0.3 : 1.7, ease: 'none' }); mix.play('stamp'); rig.shake = 0.4; this.wrap.label = true; await this.say('x_label'); await this.wait(0.9); await this.tween(this.fade, { v: 0, duration: 0.8 })
     const L = ['Quatre pannes sur quatre. Réparées, ou au moins déplacées.', this.stats.parcels ? `Paquets éventrés : ${this.stats.parcels}. Le service après-vente pleure.` : 'Aucun paquet éventré par curiosité. Suspect.']; if (this.stats.hiccup) L.push('Hoquet provoqué dans un arbre. Première mondiale.'); else L.push('Quelque chose pend au plafond. Tu n’as pas levé les yeux.'); if (this.stats.pokes > 2) L.push('Patron dérangé plus que de raison.')
-    this.state = 'end'; mix.machines(0.25, 2); this.ui.report({ title: 'Fin du deuxième acte', text: 'Tu as été emballé, étiqueté et expédié au tribunal de Noël. Le troisième acte est en cours d’instruction : le juge cherche ses lunettes.', lines: L, next: 'Revenir au sapin' }); this.ui.set('end'); this.fade.v = 1
+    this.state = 'end'; mix.machines(0.25, 2); this.ui.report({ title: 'Fin du deuxième acte', text: 'Tu as été emballé, étiqueté et expédié au tribunal de Noël. Le juge cherche encore ses lunettes. Profites-en pour préparer un alibi.', lines: L, next: 'Comparaître' }); this.ui.set('end'); this.fade.v = 1; record({ act2: { ...this.stats } }); dispatchEvent(new CustomEvent('noel:interlude', { detail: 3 }))
   }
   again() { this.start() }
 

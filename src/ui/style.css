@@ -55,3 +55,16 @@ button { font:inherit; color:inherit; background:none; border:0; cursor:pointer 
 @media (max-width:640px) { body[data-state=focus] .hint { top:calc(140px + env(safe-area-inset-top)) } }
 
 .by a { color:inherit; margin-left:14px; text-underline-offset:4px; pointer-events:auto; display:inline-block; padding:8px 0 }
+
+.choice { position:absolute; left:50%; bottom:calc(9vh + env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; gap:16px; justify-content:center; width:max-content; max-width:94vw } .choice .glass { min-height:66px; padding:0 36px; font:500 clamp(22px,2.3vw,30px)/1 var(--title); white-space:nowrap }
+.choice.on ~ .sub, .sub:has(~ .choice.on) { bottom:calc(9vh + 88px + env(safe-area-inset-bottom)) }
+.ask { position:absolute; left:50%; bottom:calc(8vh + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(440px,90vw); display:grid; gap:12px; text-shadow:0 1px 10px #000; pointer-events:none } .ask.on { pointer-events:auto }
+.ask label { font:500 26px/1.1 var(--title); color:var(--gold) } .ask input { font:500 30px/1 var(--title); color:#2b2230; background:#efe5cd; border:0; border-radius:3px; padding:14px 18px; width:100% } .ask small { font-size:16px; color:#d5dcec }
+.caption h2:empty { display:none } .caption h2:empty + .glass { margin-top:0 }
+.found[data-kind=seal] button { width:44px }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+@media (max-width:640px) { .choice { bottom:calc(13vh + env(safe-area-inset-bottom)); gap:10px; flex-wrap:wrap } .choice .glass { min-height:56px; padding:0 24px } .sub:has(~ .choice.on) { bottom:calc(13vh + 78px + env(safe-area-inset-bottom)) } .ask { bottom:calc(14vh + env(safe-area-inset-bottom)) } }
+
+@media (min-aspect-ratio:1/1) { .aside .sub, .aside .choice { left:78%; width:min(560px,40vw) } }
+.found[data-kind=seal] button { opacity:.88 }
+@media (max-aspect-ratio:1/1) { .aside .found { visibility:hidden } }

@@ -9,7 +9,7 @@ export class Santa extends Performer {
   private jaw = new THREE.Group(); private brows: THREE.Group[] = []; private stache: THREE.Group[] = []; private cavity: THREE.Mesh; private hat = new THREE.Group()
   private torso = new THREE.Group(); readonly armR: THREE.Group; readonly armL: THREE.Group; private elbowR: THREE.Group; private elbowL: THREE.Group; readonly hand = new THREE.Group()
   /** 0 rest, 1 gesture (open palm), used by the director. */
-  gesture = 0; private g = 0
+  gesture = 0; /** How fast the arm follows. */ quick = 4; private g = 0
 
   constructor(res = 1, furK = 1) {
     super(); const R = rng(2412); this.headFollow = 0.5
@@ -93,7 +93,7 @@ export class Santa extends Performer {
     this.stache.forEach((m, i) => { const s = i ? 1 : -1; m.rotation.z = s * (f.smile * 0.13 + open * 0.10); m.position.y = -0.185 + open * 0.022 })
     this.brows.forEach((b, i) => { const s = i ? 1 : -1; b.position.y = 0.255 + f.brow * 0.055 + open * 0.012; b.rotation.z = -s * f.tilt * 0.75 })
     this.hat.rotation.z = Math.sin(t * 0.9) * 0.015 - this.head.rotation.y * 0.05
-    this.g += (this.gesture - this.g) * Math.min(1, dt * 4)
+    this.g += (this.gesture - this.g) * Math.min(1, dt * this.quick)
     const g = this.g
     this.armR.rotation.set(-0.12 - g * 0.72 + br * 0.02, 0, -0.42 - g * 0.35); this.elbowR.rotation.set(-0.35 - g * 0.85 + Math.sin(t * 2.1) * 0.05 * g, 0, 0.25 * (1 - g))
     this.armL.rotation.set(-0.42 + br * 0.02, 0, 0.30); this.elbowL.rotation.set(-1.45 - open * 0.03, 0, -0.35)

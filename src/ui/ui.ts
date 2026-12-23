@@ -23,7 +23,7 @@ export function timeWords(text: string, duration: number) {
 export class UI {
   root = document.getElementById('ui')!
   private loader = el('<div class="loader" role="status">On réveille le sapin…</div>')
-  private threshold = el(`<section class="threshold fade"><h1><small>The Dark Side of</small>Christmas</h1><p>Un conte de Noël où tout se passe bien, sauf le reste.</p><div class="row"><button class="glass" data-glass data-a="sound">Commencer avec le son</button><button class="plain" data-a="silent">sans le son</button><button class="plain" data-a="act2" hidden>reprendre à l’atelier</button></div><span class="by">Créé par <b>Malick K7</b> <a href="./credits.html">Crédits</a></span></section>`)
+  private threshold = el(`<section class="threshold fade"><h1><small>The Dark Side of</small>Christmas</h1><p>Un conte de Noël où tout se passe bien, sauf le reste.</p><div class="row"><button class="glass" data-glass data-a="sound">Commencer avec le son</button><button class="plain" data-a="silent">sans le son</button><button class="plain" data-a="act2" hidden>reprendre à l’atelier</button><button class="plain" data-a="act3" hidden>au tribunal</button></div><span class="by">Créé par <b>Malick K7</b> <a href="./credits.html">Crédits</a></span></section>`)
   private sub = el('<div class="sub fade" aria-live="polite"></div>')
   private invite = el('<div class="invite fade"><button class="glass" data-glass="warm">Entrer dans l’aventure</button></div>')
   private bar = el(`<div class="bar fade"><button class="glass icon" data-glass data-a="mute"></button><button class="glass icon" data-glass data-a="settings" aria-label="Réglages" aria-expanded="false">${ICON.set}</button></div>`)
@@ -32,18 +32,22 @@ export class UI {
   private found = el('<ul class="found fade" aria-label="Boules habitées"></ul>')
   private hintEl = el('<p class="hint fade" role="status"></p>')
   private caption = el('<section class="caption fade"><h2></h2><button class="glass" data-glass>Reculer prudemment</button></section>')
-  private end = el(`<section class="end fade"><h2></h2><p></p><ul></ul><div class="row"><button class="go" data-a="next"></button><button class="plain" data-a="again">Rejouer cet acte</button><button class="plain" data-a="share">Partager le conte</button></div><span class="by">Créé par <b>Malick K7</b> <a href="./credits.html">Crédits</a></span></section>`)
+  private end = el(`<section class="end fade"><h2></h2><p></p><ul></ul><div class="row"><button class="go" data-a="next"></button><button class="plain" data-a="extra" hidden></button><button class="plain" data-a="again">Rejouer cet acte</button><button class="plain" data-a="share">Partager le conte</button></div><span class="by">Créé par <b>Malick K7</b> <a href="./credits.html">Crédits</a></span></section>`)
+  private choice = el('<div class="choice fade" role="group" aria-label="Ta décision"><button class="glass" data-glass></button><button class="glass" data-glass></button><button class="glass" data-glass></button></div>')
+  private form = el<HTMLFormElement>('<form class="ask fade"><label for="who">Ton prénom, pour le dossier</label><input id="who" maxlength="18" autocomplete="given-name" spellcheck="false"><div class="row"><button class="glass" data-glass type="submit">Signer</button><button class="plain" type="button">Garder le silence</button></div><small>Il reste dans ton navigateur. Rien n’est envoyé.</small></form>')
+  private reader = el('<div class="sr" aria-live="polite"></div>'); private answer: ((v: string | null) => void) | null = null; private extra: (() => unknown) | null = null
   private subTimers: number[] = []; private hintTimer = 0; private glassEls: { el: HTMLElement; hover: number; a: number; warm: number }[] = []
-  on: { start(sound: boolean, act: 1 | 2): void; enter(): void; skip(): void; back(): void; orb(i: number): void; again(): void; next(): void; motion(v: boolean): void } = { start() {}, enter() {}, skip() {}, back() {}, orb() {}, again() {}, next() {}, motion() {} }
+  on: { start(sound: boolean, act: 1 | 2 | 3): void; choose(i: number): void; enter(): void; skip(): void; back(): void; orb(i: number): void; again(): void; next(): void; motion(v: boolean): void } = { start() {}, choose() {}, enter() {}, skip() {}, back() {}, orb() {}, again() {}, next() {}, motion() {} }
 
   constructor(private mixer: Mixer, reduced: boolean, tokens: string[]) {
-    this.root.append(this.threshold, this.sub, this.invite, this.hintEl, this.caption, this.found, this.skip, this.bar, this.panel, this.end, this.loader)
+    this.root.append(this.threshold, this.sub, this.invite, this.hintEl, this.caption, this.found, this.skip, this.choice, this.form, this.bar, this.panel, this.end, this.loader, this.reader)
     this.setTokens('orb', tokens.map((color, i) => ({ name: `Boule ${i + 1}`, color })))
     const a = (n: string, f: () => void) => this.root.querySelector(`[data-a=${n}]`)!.addEventListener('click', f)
-    a('sound', () => this.on.start(true, 1)); a('silent', () => this.on.start(false, 1)); a('act2', () => this.on.start(true, 2)); a('again', () => this.on.again()); a('next', () => this.on.next())
+    a('sound', () => this.on.start(true, 1)); a('silent', () => this.on.start(false, 1)); a('act2', () => this.on.start(true, 2)); a('act3', () => this.on.start(true, 3)); a('extra', () => this.extra?.()); a('again', () => this.on.again()); a('next', () => this.on.next())
     a('mute', () => { mixer.muted = !mixer.muted; mixer.apply(); this.syncMute() })
     a('settings', () => this.togglePanel()); a('share', () => void this.share())
-    this.invite.firstElementChild!.addEventListener('click', () => this.on.enter()); this.skip.addEventListener('click', () => this.on.skip()); this.caption.querySelector('button')!.addEventListener('click', () => this.on.back())
+    this.invite.firstElementChild!.addEventListener('click', () => this.on.enter()); this.skip.addEventListener('click', () => this.on.skip()); this.caption.querySelector('button')!.addEventListener('click', () => this.on.back()); [...this.choice.children].forEach((b, i) => b.addEventListener('click', () => this.on.choose(i)))
+    const reply = (v: string | null) => { const f = this.answer; this.answer = null; this.show(this.form, false); f?.(v) }; this.form.addEventListener('submit', e => { e.preventDefault(); reply(this.form.querySelector('input')!.value) }); this.form.querySelector('.plain')!.addEventListener('click', () => reply(null))
     const s = <T extends HTMLElement>(n: string) => this.panel.querySelector<T>(`[data-s=${n}]`)!, vol = s<HTMLInputElement>('volume'), vo = s<HTMLInputElement>('voices'), mo = s<HTMLInputElement>('motion'), qu = s<HTMLSelectElement>('quality')
     vol.value = String(mixer.volume); vol.oninput = () => { mixer.volume = +vol.value; if (mixer.muted && mixer.volume > 0) mixer.muted = false; mixer.apply(); this.syncMute() }
     vo.checked = mixer.voicesOn; vo.onchange = () => { mixer.voicesOn = vo.checked; mixer.apply() }
@@ -63,27 +67,40 @@ export class UI {
   set(state: 'threshold' | 'film' | 'invite' | 'explore' | 'focus' | 'end' | 'cinema') {
     document.body.dataset.state = state; this.loader.hidden = true
     this.show(this.threshold, state === 'threshold'); this.show(this.invite, state === 'invite'); this.show(this.skip, state === 'film'); this.show(this.bar, state !== 'threshold' && state !== 'end')
-    this.show(this.found, state === 'explore' || state === 'focus'); this.show(this.caption, state === 'focus'); this.show(this.end, state === 'end'); if (state !== 'explore' && state !== 'focus') this.hint(''); if (state === 'end' || state === 'threshold') this.togglePanel(false)
+    this.show(this.found, state === 'explore' || state === 'focus'); this.show(this.caption, state === 'focus'); if (state !== 'focus' && state !== 'cinema') this.choices(null); this.show(this.end, state === 'end'); if (state !== 'explore' && state !== 'focus') this.hint(''); if (state === 'end' || state === 'threshold') this.togglePanel(false)
     if (state === 'invite') (this.invite.firstElementChild as HTMLElement).focus({ preventScroll: true })
   }
   mark(i: number, title: string) { const b = this.found.children[i].firstElementChild!; b.classList.add('done'); b.setAttribute('aria-label', `${title} : revoir`) }
   /** The visitor's tally: glass baubles in the forest, brass gauges in the workshop. */
-  setTokens(kind: 'orb' | 'gauge', items: { name: string; color: string }[]) {
+  setTokens(kind: 'orb' | 'gauge' | 'seal', items: { name: string; color: string }[]) {
     const art = kind === 'orb' ? '<path d="M17 0v7" stroke="#8ea3c9" stroke-width="1.500"/><rect x="13" y="7" width="8" height="6" rx="1" fill="#c9983f"/><circle class="orb" cx="17" cy="28" r="15"/><path d="M8 24a10 10 0 0 1 6-7" stroke="#fff9" stroke-width="1.800" fill="none" stroke-linecap="round"/>'
+      : kind === 'seal' ? '<path d="M5 6h17l7 7v29H5z" fill="#b98a4c"/><path d="M22 6v7h7" fill="#8a6233"/><path d="M10 14h8M10 19h13" stroke="#5a3d1d" stroke-width="1.800"/><circle class="orb" cx="20" cy="33" r="9"/>'
       : '<path d="M12 46v-5h10v5" fill="none" stroke="#c9983f" stroke-width="3"/><circle class="orb" cx="17" cy="26" r="15"/><circle cx="17" cy="26" r="15" fill="none" stroke="#c9983f" stroke-width="3"/><path d="M8 31a10 10 0 1 1 18 0" fill="none" stroke="#fff8" stroke-width="1.300" stroke-dasharray="1.500 3.200"/><path class="needle" d="M17 26 9.500 31" stroke="#f4f5f8" stroke-width="2.200" stroke-linecap="round"/>'
-    this.found.setAttribute('aria-label', kind === 'orb' ? 'Boules habitées' : 'Pannes à réparer'); this.found.dataset.kind = kind
+    this.found.setAttribute('aria-label', { orb: 'Boules habitées', gauge: 'Pannes à réparer', seal: 'Dossiers à juger' }[kind]); this.found.dataset.kind = kind
     this.found.replaceChildren(...items.map((o, i) => { const li = el(`<li><button style="--c:${o.color}"><svg viewBox="0 0 34 46" aria-hidden="true">${art}</svg></button></li>`), b = li.firstElementChild as HTMLElement; b.dataset.name = o.name; b.addEventListener('click', () => this.on.orb(i)); return li })); this.unmark()
   }
   setInvite(t: string) { this.invite.firstElementChild!.textContent = t }
-  unlockAct2() { this.root.querySelector<HTMLElement>('[data-a=act2]')!.hidden = false }
+  /** Direct entries for the acts already reached. */
+  unlock(act: number) { for (const n of [2, 3]) if (act >= n) this.root.querySelector<HTMLElement>(`[data-a=act${n}]`)!.hidden = false }
+  /** Up to three glass buttons for a decision that matters. */
+  choices(o: string[] | null) { if (o) [...this.choice.children].forEach((b, i) => { (b as HTMLElement).hidden = !o[i]; b.textContent = o[i] ?? '' }); this.show(this.choice, !!o) }
+  /** The clerk's only question. Resolves to null when the visitor would rather not say. */
+  ask(value: string) { const i = this.form.querySelector('input')!; i.value = value; this.show(this.form, true); setTimeout(() => i.focus({ preventScroll: true }), 60); return new Promise<string | null>(r => { this.answer = r }) }
+  closeAsk() { this.answer = null; this.show(this.form, false) }
+  /** What is written on 3D paper, said again for screen readers. */
+  read(t: string) { this.reader.textContent = t }
+  /** Subtitles and buttons step aside while a file is open in front of the lens. */
+  side(on: boolean) { this.root.classList.toggle('aside', on) }
+  hideBack() { this.show(this.caption, false) }
   /** A problem worth telling, on whichever screen is up. */
   notice(t: string) { const l = this.loader; l.hidden = false; l.textContent = t; setTimeout(() => { if (l.textContent === t) l.hidden = true }, 7000) }
   loading(text: string | null) { this.loader.hidden = text === null; if (text) this.loader.textContent = text }
   unmark() { [...this.found.children].forEach((li, i) => { const b = li.firstElementChild!; b.classList.remove('done'); b.setAttribute('aria-label', `${(b as HTMLElement).dataset.name ?? i + 1}, pas encore fait : donner un indice`) }) }
-  setCaption(t: string) { this.caption.querySelector('h2')!.textContent = t }
+  setCaption(t: string, back = 'Reculer prudemment') { this.caption.querySelector('h2')!.textContent = t; this.caption.querySelector('button')!.textContent = back }
   get hintText() { return this.hintEl.classList.contains('on') ? this.hintEl.textContent : '' }
   hint(t: string, sec = 7) { clearTimeout(this.hintTimer); if (t) this.hintEl.textContent = t; this.show(this.hintEl, !!t); if (t) this.hintTimer = window.setTimeout(() => this.show(this.hintEl, false), sec * 1000) }
-  report(r: { title: string; text: string; lines: string[]; next: string }) {
+  report(r: { title: string; text: string; lines: string[]; next: string; extra?: { label: string; run: () => unknown } }) {
+    const x = this.end.querySelector<HTMLElement>('[data-a=extra]')!; x.hidden = !r.extra; x.textContent = r.extra?.label ?? ''; this.extra = r.extra?.run ?? null
     this.end.querySelector('h2')!.textContent = r.title; this.end.querySelector('p')!.textContent = r.text; this.end.querySelector('[data-a=next]')!.textContent = r.next
     this.end.querySelector('ul')!.replaceChildren(...r.lines.map(l => { const li = document.createElement('li'); li.textContent = l; return li })) }
   subtitle(id: LineId, duration: number) {

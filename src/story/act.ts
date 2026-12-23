@@ -25,6 +25,7 @@ export abstract class Act {
   abstract skip(): void
   abstract again(): void
   abstract token(i: number): void
+  choose(_i: number) {}
   hover(_id: string | null) {}
   shaken() {}
   resize(_px: number) {}
