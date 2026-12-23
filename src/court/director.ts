@@ -15,6 +15,8 @@ import { C } from './hall'
 import { type Court, REST } from './court'
 
 const tall = () => innerWidth < innerHeight * 0.8, NEED = 3
+/** In order of need: rulings first, then the whole trial, so that no line is ever late. */
+const COMMON = ['stamp', 'drawer', 'voice/t_soft', 'voice/t_hard', ...CASES.map(k => `voice/${k.ask}`), ...CASES.map(k => `voice/${k.verdict}`), 'voice/t_ready', ...['name', 'named', 'noname', 'plead', 'jury', 'verdict', 'useful', 'sentence', 'alarm', 'run'].map(k => `voice/t_${k}`), 'voice/tp_guilty', 'voice/tp_not', 'voice/tp_elf', 'gasp', 'growl', 'powerdown', 'steps', 'whoosh', 'maw', ...['santa', 'vin', 'law', 'clerk', 'bear', 'sleep', 'pignon', 'scale'].map(k => `voice/tk_${k}`)]
 const SEALS = [{ name: 'Premier dossier', color: '#8debff' }, { name: 'Deuxième dossier', color: '#8debff' }, { name: 'Troisième dossier', color: '#8debff' }, { name: 'Ton dossier', color: '#ff5a5a' }]
 
 /** Act III: the visitor judges, then is judged. The evidence is real. */
@@ -42,7 +44,7 @@ export class CourtDirector extends Act {
 
   // ---- The film ---------------------------------------------------------------------------
   private async film() {
-    const { c, rig, mix } = this; this.state = 'film'; this.ui.set('film'); mix.preload(['voice/t_unwrap', 'voice/t_silence', 'unwrap', 'gavel', 'paper', 'gasp', 'sting', 'voice/t_open'])
+    const { c, rig, mix } = this; this.state = 'film'; this.ui.set('film'); mix.preload(['voice/t_unwrap', 'unwrap', 'gavel', 'sting', 'voice/t_silence', 'voice/t_open', 'voice/t_base', 'voice/t_files', 'voice/t_lawyer', 'voice/t_warm', 'snore', 'paper'], true); mix.preload(COMMON)
     this.wrap.k = 1; this.wrap.label = true; rig.to(shot([0, 3.0, 8.6], [0, 4.6, -8], 58)); rig.snap(); this.fade.v = 0; await this.tween(this.fade, { v: 1, duration: 0.6 }); await this.wait(0.7); await this.say('t_unwrap'); this.wrap.label = false
     mix.play('unwrap'); await this.tween(this.wrap, { k: 0, duration: this.reduced ? 0.3 : 1.5, ease: 'power1.in' }); c.scraps.burst(new THREE.Vector3(0, 2.4, 4.6), 40, ['#7d1320', '#96202c', '#F5C76A'], 0.9); mix.play('sting', { gain: 0.8 })
     if (!this.reduced) rig.to(shot([0, 1.5, 4.6], [0, 5.4, -8], 56), 0.55); await this.wait(2.7); await this.bang(2); mix.play('snore', { gain: 0.35, pan: -0.6 }); await this.go(this.judge(true), 1.5); await this.wait(0.7); await this.say('t_silence')
@@ -52,14 +54,14 @@ export class CourtDirector extends Act {
   }
   skip() { if (this.state === 'film') void this.guard(async () => { this.wrap.k = 0; this.wrap.label = false; this.c.santa.gesture = REST; this.c.etiquette.flail = 0; this.fade.v = 1; await this.explore(true) }) }
   private async explore(first = false) {
-    this.state = 'explore'; this.c.lift = 0; this.ui.side(false); this.held = -1; this.step = 'busy'; this.ui.choices(null); this.ui.set('explore'); this.rig.mode = 'room'; this.rig.speed = 2; if (first) { this.rig.aim(0, 3.8); this.ui.hint(`Attrape un dossier au vol. ${NEED} à juger.`, 9); this.mix.preload(['stamp', 'drawer', ...CASES.flatMap(k => [`voice/${k.ask}`, `voice/${k.verdict}`])]) }
+    this.state = 'explore'; this.c.lift = 0; this.ui.side(false); this.held = -1; this.step = 'busy'; this.ui.choices(null); this.ui.set('explore'); this.rig.mode = 'room'; this.rig.speed = 2; if (first) { this.rig.aim(0, 3.8); this.ui.hint(`Attrape un dossier au vol. ${NEED} à juger.`, 9); this.mix.preload(COMMON) }
   }
 
   // ---- The visitor on the bench -----------------------------------------------------------
   private release() { const h = this.c.heroes[this.held]; if (h) h.busy = false; this.c.own.busy = false; this.c.reader.group.visible = false; this.held = -1 }
   private async putBack() { const r = this.c.reader; this.mix.play('paper', { rate: 1.2, gain: 0.6 }); await this.tween(r, { open: 0, duration: 0.3 }); await this.tween(r, { k: 0, duration: 0.55, ease: 'power2.in' }); this.release() }
   private async take(i: number) {
-    const c = this.c, k = CASES[i], r = c.reader; this.release(); this.state = 'focus'; this.held = i; c.lift = 1; this.ui.side(true); this.step = 'reading'; this.ui.setCaption('', 'Remettre le dossier'); this.ui.set('focus'); this.ui.hint(''); c.heroes[i].busy = true; r.drawCase(k); r.catch(c.heroes[i].group.position); this.mix.play('paper'); this.ui.read(`Affaire numéro ${k.no}. ${k.name}, ${k.age}. ${k.charge}`)
+    const c = this.c, k = CASES[i], r = c.reader; this.release(); this.state = 'focus'; this.held = i; c.lift = 1; this.ui.side(true); this.step = 'reading'; this.ui.setCaption('', 'Remettre le dossier'); this.ui.set('focus'); this.ui.hint(''); this.mix.preload([`voice/${k.ask}`, `voice/${k.verdict}`], true); c.heroes[i].busy = true; r.drawCase(k); r.catch(c.heroes[i].group.position); this.mix.play('paper'); this.ui.read(`Affaire numéro ${k.no}. ${k.name}, ${k.age}. ${k.charge}`)
     await this.go(this.desk(), 2.4); await this.tween(r, { k: 1, duration: this.reduced ? 0.2 : 0.95, ease: 'power2.out' }); await this.tween(r, { open: 1, duration: 0.5, ease: 'power2.out' }); this.step = 'choosing'; this.ui.choices(['Sage', 'Turbulent']); await this.say(k.ask); this.ui.clearSub()
   }
   choose(i: number) { if (this.answer) { const f = this.answer; this.answer = null; this.ui.choices(null); f(i); return } if (this.state === 'focus' && this.step === 'choosing' && this.held >= 0) void this.guard(() => this.rule(i)) }
@@ -81,7 +83,7 @@ export class CourtDirector extends Act {
   private async trial() {
     const { c, mix, rig, ui } = this, r = c.reader; this.finished = true; this.release(); this.state = 'dive'; ui.set('cinema'); c.own.busy = true; c.lift = 1; const from = c.own.group.position.clone()
     await this.go(this.face(c.etiquette.group, 1.15, 3.6, 0.7), 1.7); if (!this.reduced) await this.wait(0.8); await this.say('t_name'); ui.clearSub(); const id = this.run, d = readDossier(), typed = await ui.ask(d.name); this.check(id); const name = cleanName(typed ?? ''); this.name = name; if (typed !== null) record({ name })
-    const wrong = name ? mangle(name) : 'Inconnu'; this.list = exhibits(readDossier(), new Date().getHours(), { kind: this.kind, harsh: this.harsh }); mix.play('stamp', { rate: 1.3 }); if (!name) await this.say('t_noname')
+    const wrong = name ? mangle(name) : 'Inconnu'; this.list = exhibits(readDossier(), new Date().getHours(), { kind: this.kind, harsh: this.harsh }); mix.preload(this.list.map(e => `voice/${e.line}`), true); mix.play('stamp', { rate: 1.3 }); if (!name) await this.say('t_noname')
     r.drawVisitor(wrong, name || 'Inconnu'); r.catch(from); ui.side(true); mix.play('paper'); await this.go(this.desk(), 2); await this.tween(r, { k: 1, duration: this.reduced ? 0.2 : 1.1, ease: 'power2.out' }); mix.play('sting', { gain: 0.7 }); await this.tween(r, { open: 1, duration: 0.6, ease: 'power2.out' }); if (name) await this.say('t_named'); else await this.wait(0.6)
     for (const [i, e] of this.list.entries()) { mix.play('stamp', { gain: 0.7, rate: 1.15 }); r.exhibit(i, e); gsap.fromTo(r, { tilt: 0.03 }, { tilt: 0, duration: 0.5, ease: 'elastic.out(1.2, 0.3)' }); c.scales.to = 0.1 + i * 0.09; ui.read(e.text); await this.say(e.line) } ui.clearSub(); await this.wait(0.9); await this.putBack(); ui.side(false)
     await this.go(this.judge(true), 1.7); if (!this.reduced) await this.wait(0.7); await this.say('t_plead'); ui.clearSub(); const plea = await this.ask(['Coupable', 'Non coupable', 'C’est le lutin']); if (plea === 2) { await this.go(this.face(c.preavis.group, 1.35, 3.5, -0.7), 1.9); if (!this.reduced) await this.wait(0.5) } await this.say((['tp_guilty', 'tp_not', 'tp_elf'] as const)[plea]); mix.play('gasp', { gain: 0.6 })
@@ -89,7 +91,7 @@ export class CourtDirector extends Act {
     // The scales settle exactly in the middle, which has never happened before.
     c.scales.to = 0; await this.go(this.face(c.scales.group, 3.4, 6.6, -1.2, 40), 1.6); await this.wait(1.6); await this.say('t_verdict'); await this.go(this.judge(true), 1.8); await this.wait(0.7); mix.play('sting', { gain: 0.6, rate: 0.85 }); await this.say('t_useful'); await this.say('t_sentence'); ui.clearSub(); await this.bang(); this.ui.mark(3, 'Ton dossier'); await this.wait(0.7)
     // Upstairs, something very large has noticed that nobody is feeding it.
-    mix.play('growl', { rate: 0.7 }); rig.shake = this.reduced ? 0.1 : 1; mix.machines(0, 0.8); mix.play('powerdown'); gsap.to(C.lamp, { value: 0.22, duration: 1.1 }); gsap.to(C.alarm, { value: 1, duration: 2.5, ease: 'power2.in' }); mix.play('gasp'); c.santa.mood = 'shifty'; await this.wait(1.1)
+    mix.play('growl', { rate: 0.7 }); rig.shake = this.reduced ? 0.1 : 1; mix.machines(0.3, 0.8); mix.play('powerdown'); gsap.to(C.lamp, { value: 0.22, duration: 1.1 }); gsap.to(C.alarm, { value: 1, duration: 2.5, ease: 'power2.in' }); mix.play('gasp'); c.santa.mood = 'shifty'; await this.wait(1.1)
     const p = c.pignon; p.group.position.set(6.4, 0, -1.6); p.group.rotation.y = -1.3; p.run = 1; p.flail = 1; p.mood = 'panic'; mix.play('steps', { pan: 0.6 }); await this.go(shot([-0.4, 2.0, 2.6], [1.0, 1.8, -4], 48), 1.9); await this.tween(p.group.position, { x: 0.9, z: -2.4, duration: 1.4, ease: 'power1.out' }); p.run = 0; gsap.to(p.group.rotation, { y: -0.15, duration: 0.25 }); await this.say('t_alarm'); mix.play('growl', { rate: 0.6 }); rig.shake = this.reduced ? 0.1 : 0.8
     await this.go(this.judge(true), 2.2); if (!this.reduced) await this.wait(0.5); await this.say('t_run'); ui.clearSub(); void this.bang().catch(() => {}); mix.play('whoosh'); mix.play('maw', { gain: 0.8 })
     if (!this.reduced) { rig.to(shot([0, 7.5, 9.5], [0, 1, -4], 62), 1.4); await this.wait(1.0); gsap.to(rig.goal.pos, { y: -16, z: 14, duration: 2.4, ease: 'power2.in' }); gsap.to(rig.goal.look, { y: -30, z: -2, duration: 2.0, ease: 'power2.in' }); await this.wait(1.5) } await this.tween(this.fade, { v: 0, duration: 0.8 }); this.report()

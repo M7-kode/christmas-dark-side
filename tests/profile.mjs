@@ -1,0 +1,12 @@
+// Where a frame goes, per act: node tests/profile.mjs [1|2|3] [tier]
+import puppeteer from 'puppeteer-core'
+const [act = '3', tier = 'low'] = process.argv.slice(2), b = await puppeteer.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', headless: true, args: ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--mute-audio', '--disable-gpu-vsync', '--disable-frame-rate-limit'] }), p = await b.newPage(); await p.setViewport({ width: 1280, height: 720 })
+await p.goto(`http://localhost:5199/?acte=${act}&qualite=${tier}`, { waitUntil: 'domcontentloaded' }); const st = s => p.waitForFunction(s => document.body.dataset.state === s, { timeout: 50000, polling: 50 }, s); await st('threshold')
+if (act !== '1') { await p.click(`[data-a=act${act}]`); await st('film'); await p.click('.skip'); await st('explore'); await new Promise(r => setTimeout(r, 1500)) }
+console.log('acte', act, tier, await p.evaluate(async () => {
+  const gl = noel.renderer.getContext(), px = new Uint8Array(4), R = noel.renderer, out = {}; noel.gov.tick = () => false
+  /** CPU+GPU time of a frame, forced to finish; and CPU time alone. */
+  const cost = (n = 12) => { let all = 0, cpu = 0; const f = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px) }; for (let i = 0; i < 5; i++) noel.frame(.016); f(); for (let i = 0; i < n; i++) { const a = performance.now(); noel.frame(.016); cpu += performance.now() - a; f(); all += performance.now() - a } return [+(all / n).toFixed(1), +(cpu / n).toFixed(1)] }
+  const set = s => { noel.gov.scale = s; dispatchEvent(new Event('resize')) }
+  for (const s of [1, .7, .35]) { set(s); out['echelle ' + s] = cost() } set(.7); const i = R.info.render; out.calls = i.calls; out.tris = i.triangles; out.programs = R.info.programs.length; out.textures = R.info.memory.textures; out.lights = 0; const S = noel.dir.scene; S.traverseVisible(o => { if (o.isLight) out.lights++ })
+  const rows = []; for (const c of [...S.children]) { if (!c.visible) continue; let n = 0, t = 0; c.traverseVisible(m => { if (m.isMesh || m.isPoints) { n++; t += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3 * (m.count ?? 1) } }); if (n) rows.push([t, `#${S.children.indexOf(c)} ${t / 1e3 | 0}k tris ${n} objets`]) } rows.sort((a, b) => b[0] - a[0]); rows.splice(12); rows.forEach((r, i) => rows[i] = r[1]); out.detail = rows; return JSON.stringify(out, null, 1) })); await b.close()

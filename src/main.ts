@@ -4,6 +4,7 @@ import { Post } from './core/post'
 import { settled } from './core/loading'
 import { clamp, damp, U } from './core/shared'
 import { Stage } from './world/stage'
+import { secondWave } from './world/props'
 import { CameraRig } from './story/camera'
 import { Director } from './story/director'
 import type { Act } from './story/act'
@@ -39,14 +40,16 @@ async function boot() {
     try { const d = await prepare(n); dir.leave(); dir = d; d.setReduced(reduced); resize(); try { localStorage.setItem('noel.act', String(Math.max(n, +(localStorage.getItem('noel.act') ?? 1)))) } catch { /* private mode */ } d.start(sound) }
     catch (e) { console.error('[noel]', e); ui.loading(null); ui.notice(`${LATER[n].fail} Vérifie ta connexion et réessaie.`) } finally { going = false }
   }
+  /** The film starts at once if the props are there, or waits a little: a clearing that fills up on camera looks broken. */
+  let begun = false; const begin = async (s: boolean) => { if (begun) return; begun = true; ui.loading('Le Père Noël finit son café…'); await settled(9000); ui.loading(null); begun = false; forest.start(s) }
   const enterForest = () => { if (dir !== forest) { dir.leave(); mixer.setPlace('forest') } dir = forest; ui.setTokens('orb', ORBS.map((color, i) => ({ name: `Boule ${i + 1}`, color }))); ui.setInvite('Entrer dans l’aventure'); forest.setReduced(reduced); forest.again() }
   const number = () => { for (const [n, p] of built) if (acts.get(p) === dir) return n; return 1 }, acts = new Map<Promise<Act>, Act>()
   const next = async () => { for (const p of built.values()) acts.set(p, await p.catch(() => forest)); const n = number() + 1; if (LATER[n]) void enterAct(n, !mixer.muted); else enterForest() }
-  Object.assign(ui.on, { start: (s: boolean, act: number) => { mixer.unlock(!s); if (act > 1) void enterAct(act, s); else forest.start(s) }, choose: (i: number) => dir.choose(i), enter: () => dir.enter(), skip: () => dir.skip(), back: () => dir.back(), orb: (i: number) => dir.token(i), again: () => dir.again(), next: () => void next(), motion: (v: boolean) => { reduced = v; dir.setReduced(v) } })
+  Object.assign(ui.on, { start: (s: boolean, act: number) => { mixer.unlock(!s); if (act > 1) void enterAct(act, s); else void begin(s) }, choose: (i: number) => dir.choose(i), enter: () => dir.enter(), skip: () => dir.skip(), back: () => dir.back(), orb: (i: number) => dir.token(i), again: () => dir.again(), next: () => void next(), motion: (v: boolean) => { reduced = v; dir.setReduced(v) } })
   addEventListener('noel:interlude', e => void prepare((e as CustomEvent<number>).detail).catch(() => {}))
   let reached = 1; try { reached = +(localStorage.getItem('noel.act') ?? 1) } catch { /* private mode */ } ui.unlock(Math.max(reached, +(new URLSearchParams(location.search).get('acte') ?? 1)))
 
-  const cap = Math.min(q.maxScale, devicePixelRatio), gov = new Governor(Math.min(q.minScale, cap), cap)
+  const cap = Math.min(q.maxScale, devicePixelRatio), known = +(sessionStorage.getItem('noel.scale') ?? 0), gov = new Governor(Math.min(q.minScale, cap), cap, known ? Math.min(cap, known) : q.tier === 'low' ? Math.min(cap, 0.8) : cap) // start where this machine is known to be comfortable
   const resize = () => { const w = innerWidth, h = innerHeight, s = gov.scale; renderer.setSize(w, h, false); renderer.setPixelRatio(1); canvas.width = Math.round(w * cap); canvas.height = Math.round(h * cap); renderer.setViewport(0, 0, canvas.width, canvas.height); post.resize(Math.round(w * s), Math.round(h * s), w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); const px = h * s / (2 * Math.tan(25 * Math.PI / 180)); dir.resize(px) }
   addEventListener('resize', resize); resize()
 
@@ -74,8 +77,8 @@ async function boot() {
     rig.update(dt); cam.updateMatrixWorld(); dir.tick(dt, cam, mouse); if (!drag || drag.moved < 9) dir.hover(ndc.x > 1 ? null : pick())
     post.final.uniforms.time.value = U.time.value; ui.syncGlass(post, dt, mouse.x, mouse.y); renderer.info.reset(); post.render(dir.scene, cam)
   }
-  await renderer.compileAsync(stage.scene, cam).catch(() => {}); frame(0.016); ui.set('threshold')
-  renderer.setAnimationLoop(now => { const dt = Math.min(0.1, (now - last) / 1000); if (!document.hidden && gov.tick((now - last) / 1000)) resize(); last = now; if (document.body.dataset.state !== 'end') frame(dt) })
+  await renderer.compileAsync(stage.scene, cam).catch(() => {}); frame(0.016); ui.set('threshold'); secondWave()
+  renderer.setAnimationLoop(now => { const dt = Math.min(0.1, (now - last) / 1000); if (!document.hidden && gov.tick((now - last) / 1000)) { resize(); sessionStorage.setItem('noel.scale', gov.scale.toFixed(2)) }; last = now; if (document.body.dataset.state !== 'end') frame(dt) })
   if (import.meta.env.DEV) Object.assign(window, { noel: { stage, rig, get dir() { return dir }, enterAct, cam, U, gov, q, gpu, auto, renderer, mixer, frame, THREE } })
 }
 void boot().catch(e => { console.error(e); ui.fatal('Un lutin a débranché quelque chose.', 'La scène n’a pas pu se charger. Recharge la page.') })

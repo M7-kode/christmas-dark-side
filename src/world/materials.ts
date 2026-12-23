@@ -2,8 +2,12 @@ import * as THREE from 'three'
 import { U, FOG_GLSL } from '../core/shared'
 
 const loader = new THREE.TextureLoader()
+const sheets = new Map<string, { first: THREE.Texture; copies: THREE.Texture[] }>()
+/** One image, one upload: every use shares the same source and only differs by its repeat. */
 export function tex(name: string, repeat = 1, srgb = false) {
-  const t = loader.load(`${import.meta.env.BASE_URL}tex/${name}.webp`)
+  const key = name + srgb; let s = sheets.get(key)
+  if (!s) { const copies: THREE.Texture[] = []; s = { copies, first: loader.load(`${import.meta.env.BASE_URL}tex/${name}.webp`, () => copies.forEach(c => { c.needsUpdate = true })) }; sheets.set(key, s) }
+  const t = s.first.clone(); if (s.first.image) t.needsUpdate = true; s.copies.push(t)
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); t.anisotropy = 4
   if (srgb) t.colorSpace = THREE.SRGBColorSpace
   return t

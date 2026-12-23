@@ -40,7 +40,7 @@ export class WorkshopDirector extends Act {
   // ---- The film ---------------------------------------------------------------------------
   private async go(s: Shot, speed = 1.2) { if (this.reduced) await this.cut(() => this.rig.to(s)); else this.rig.to(s, speed) }
   private async film() {
-    const { w, rig, mix } = this, S = w.santa.group.position; this.state = 'film'; this.ui.set('film'); mix.swell(0, 0.1); mix.preload(['voice/w_welcome', 'voice/w_inside', 'voice/w_busy', 'burp', 'steps', 'stamp'])
+    const { w, rig, mix } = this, S = w.santa.group.position; this.state = 'film'; this.ui.set('film'); mix.swell(0, 0.1); mix.preload(['voice/w_welcome', 'voice/w_inside', 'voice/w_busy', 'burp', 'steps', 'stamp'], true); mix.script('w_knot', 'x_label')
     this.fade.v = 1; const f = this.post.final.uniforms; f.flash.value = this.reduced ? 0 : 2; gsap.to(f.flash, { value: 0, duration: 2.2, ease: 'power2.out' })
     rig.to(shot([0, 2.7, 12.0], [0, 3.0, -6], 74)); rig.snap(); rig.to(shot([0, 3.6, 7.8], [0, 4.4, -8], 56), 0.7); await this.wait(3.0)
     if (!this.reduced) { rig.to(shot([-2.4, 6.6, 6.4], [2.2, 6.2, -9], 54), 0.6); await this.wait(0.8) } await this.say('w_welcome')
@@ -57,7 +57,7 @@ export class WorkshopDirector extends Act {
   // ---- Repairs ----------------------------------------------------------------------------
   private async explore(first: boolean) {
     this.state = 'explore'; this.focused = -1; this.ui.set('explore'); this.rig.mode = 'room'; this.rig.speed = 2; if (!first) return
-    this.rig.aim(0, 3.4); this.mix.preload(['stamp', 'pop', 'valve', 'burp', 'lever', 'powerdown', 'hiccup', 'honk', 'bearsqueak', ...(['d_hello', 'k_hello', 'o_friend', 'c_edredon'].map(x => `voice/${x}`))])
+    this.rig.aim(0, 3.4); this.mix.preload(['stamp', 'pop', 'valve', 'burp', 'lever', 'powerdown', 'hiccup', 'honk', 'bearsqueak', ...(['d_hello', 'k_hello', 'o_friend', 'c_edredon'].map(x => `voice/${x}`))], true)
     this.ui.hint(matchMedia('(pointer: coarse)').matches ? 'Glisse pour regarder autour de toi. Quatre pannes à réparer.' : 'Glisse pour regarder autour de toi, molette pour lever les yeux. Quatre pannes à réparer.', 9)
   }
   private view(i: number): Shot {

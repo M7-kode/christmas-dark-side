@@ -8,6 +8,9 @@ export type Sfx = 'chime' | 'sparkle' | 'whump' | 'maw' | 'growl' | 'fuse' | 'sn
 export type Place = 'forest' | 'workshop' | 'court'
 const BEDS = { workshop: { tune: 'workshop', len: 16 * 4 * 60 / 112, air: 'works', tuneV: 0.85, airV: 0.55 }, court: { tune: 'court', len: 16 * 4 * 60 / 96, air: 'archive', tuneV: 0.7, airV: 0.6 } } as const
 
+/** Loops: heavy, and never as urgent as a voice. */
+const LONG: Record<string, 1> = { music_box: 1, music_full: 1, wind: 1, workshop: 1, works: 1, court: 1, archive: 1 }
+
 /** Reading time when no clip exists. */
 export const readingTime = (text: string) => Math.max(1.2, text.length * 0.062 + 0.5)
 /** Mouth opening at time t: from the recorded envelope, or a plausible babble. */
@@ -33,7 +36,7 @@ export class Mixer {
       const c = this.ctx = new AudioContext(), comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3
       this.master = c.createGain(); this.master.gain.value = 0; this.master.connect(comp).connect(c.destination)
       const bus = (v: number, to: AudioNode = this.master) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g }
-      this.music = bus(0.5); this.sfxG = bus(0.75); this.voice = bus(1); this.outside = bus(1, this.music); this.bus = bus; this.soft = bus(1, this.outside); this.full = bus(0, this.outside); void this.startLoops(); this.applyPlace()
+      this.music = bus(0.5); this.sfxG = bus(0.75); this.voice = bus(1); this.outside = bus(1, this.music); this.bus = bus; this.soft = bus(1, this.outside); this.full = bus(0, this.outside); this.applyPlace()
     } catch (e) { console.warn('[noel] audio indisponible', e); this.ctx = null }
     void this.ctx?.resume().catch(() => {}); this.apply()
   }
@@ -44,10 +47,12 @@ export class Mixer {
   }
   suspend(b: boolean) { if (this.ctx) void (b ? this.ctx.suspend() : this.ctx.resume()).catch(() => {}); if (b) window.speechSynthesis?.pause(); else window.speechSynthesis?.resume() }
   private load(p: string) {
-    if (!this.buf.has(p)) this.buf.set(p, fetch(url(p)).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer() }).then(b => this.ctx!.decodeAudioData(b)).catch(() => { this.failed.push(p); return null }))
+    if (!this.buf.has(p)) this.buf.set(p, fetch(url(p), { priority: p.startsWith('voice/') ? 'high' : p in LONG ? 'low' : 'auto' } as RequestInit).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer() }).then(b => this.ctx!.decodeAudioData(b)).catch(() => { this.failed.push(p); this.buf.delete(p); return null })) // forgotten, so that the next request tries again
     return this.buf.get(p)!
   }
+  private forestOn = false
   private async startLoops() {
+    if (this.forestOn) return; this.forestOn = true
     const PAD = 0.5, [a, b, w] = await Promise.all([this.load('music_box'), this.load('music_full'), this.load('wind')]); if (!this.ctx) return
     const at = this.ctx.currentTime + 0.1
     for (const [buf, out] of [[a, this.soft], [b, this.full], [w, this.sfxG]] as const) if (buf) { const s = this.ctx.createBufferSource(), len = buf === w ? 14 : 24 * 3 * 60 / 88; s.buffer = buf; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + len; if (buf === w) { const g = this.ctx.createGain(); g.gain.value = this.place === 'forest' ? 0.35 : 0.04; this.windG = g; s.connect(g).connect(out) } else s.connect(out); s.start(at, PAD) }
@@ -58,7 +63,7 @@ export class Mixer {
   /** Crossfades score and ambience between places. Loops are only fetched when first needed. */
   setPlace(p: Place) { this.place = p; this.run = 1; this.applyPlace() }
   private applyPlace() {
-    if (!this.ctx) return; const t = this.ctx.currentTime, p = this.place, out = p === 'forest'; this.outside.gain.setTargetAtTime(out ? 1 : 0, t, 0.7); this.windG?.gain.setTargetAtTime(out ? 0.35 : 0.04, t, 0.7)
+    if (!this.ctx) return; const t = this.ctx.currentTime, p = this.place, out = p === 'forest'; this.outside.gain.setTargetAtTime(out ? 1 : 0, t, 0.7); this.windG?.gain.setTargetAtTime(out ? 0.35 : 0.04, t, 0.7); if (out) void this.startLoops()
     if (p !== 'forest' && !this.beds.has(p)) { const b = { tune: this.bus(0, this.music), air: this.bus(0, this.sfxG) }; this.beds.set(p, b); void this.loop(BEDS[p].tune, BEDS[p].len, b.tune); void this.loop(BEDS[p].air, 12, b.air) }
     this.applyBeds(0.7)
   }
@@ -71,12 +76,18 @@ export class Mixer {
   play(n: Sfx, o: { gain?: number; rate?: number; pan?: number } = {}) {
     if (!this.ctx) return; void this.load(n).then(b => { if (!b || !this.ctx) return; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), p = this.ctx.createStereoPanner(); s.buffer = b; s.playbackRate.value = o.rate ?? 1; g.gain.value = o.gain ?? 1; p.pan.value = o.pan ?? 0; s.connect(g).connect(p).connect(this.sfxG); s.start() })
   }
-  preload(ids: string[]) { if (this.ctx) ids.forEach(i => void this.load(i)) }
+  /** Queues every voice between two lines of the script, in story order, behind whatever is more urgent. */
+  script(from: LineId, to: LineId) { const k = Object.keys(dialogues.lines); this.preload(k.slice(k.indexOf(from), k.indexOf(to) + 1).map(i => `voice/${i}`)) }
+  private queue: string[] = []; private busy = 0
+  /** Fetches ahead in the given order, three at a time, so that the next line never waits behind ten later ones. `first` jumps the queue. */
+  preload(ids: string[], first = false) {
+    const add = ids.filter(i => !this.buf.has(i) && !this.queue.includes(i)); this.queue = first ? [...ids.filter(i => !this.buf.has(i)), ...this.queue.filter(i => !ids.includes(i))] : [...this.queue, ...add]; this.pump() }
+  private pump() { while (this.ctx && this.busy < 3 && this.queue.length) { this.busy++; void this.load(this.queue.shift()!).finally(() => { this.busy--; this.pump() }) } }
 
   /** Plays a line. `onStart(duration)` fires when sound really starts, so subtitles never run ahead. */
   async say(id: LineId, pan: number, onStart: (d: number) => void): Promise<void> {
     this.hush(); const l = dialogues.lines[id]; let stopped = false; const token = { stop: () => { stopped = true } }; this.current = token
-    const clip = this.ctx && CLIPS[id] ? await Promise.race([this.load(`voice/${id}`), new Promise<null>(r => setTimeout(() => r(null), 2500))]) : null
+    const clip = this.ctx && CLIPS[id] ? await Promise.race([this.load(`voice/${id}`), new Promise<null>(r => setTimeout(() => r(null), 9000))]) : null
     if (stopped) return
     return new Promise<void>(done => {
       let timer = 0; const end = () => { clearTimeout(timer); if (this.current === token) this.current = null; this.duck(false); done() }

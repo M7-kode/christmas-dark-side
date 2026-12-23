@@ -27,7 +27,7 @@ export class Director extends Act {
 
   // ---- Act I, as a film -------------------------------------------------------------------
   private async film(sound: boolean) {
-    this.mix.unlock(!sound); this.state = 'film'; this.ui.set('film'); this.mix.preload(['voice/s_ho', 'voice/s_visitor', 'growl', 'maw', 'steps', 'voice/p_line4'])
+    this.mix.unlock(!sound); this.state = 'film'; this.ui.set('film'); this.mix.preload(['voice/s_ho', 'voice/s_visitor', 'growl', 'maw', 'steps', 'voice/p_line4'], true); this.mix.script('s_plumber', 's_dive')
     const { s, rig } = this; s.reset(); this.mix.swell(0, 0.5)
     if (this.reduced) { gsap.to(U.glow, { value: 1, duration: 2 }); await this.cut(() => { rig.mode = 'flight'; rig.u = 1 }); await this.wait(2.5) }
     else {
@@ -62,7 +62,7 @@ export class Director extends Act {
   private async explore(first: boolean) {
     this.state = 'explore'; this.ui.set('explore'); this.rig.mode = 'orbit'; this.rig.speed = 2.2; this.s.vinaigrette.group.visible = true; this.mix.swell(0.15, 3)
     if (!first) return
-    this.rig.aim(-0.28, 7.6); this.mix.play('whoosh', { gain: 0.5 }); this.mix.preload(this.s.worlds.map(w => `voice/${w.d.line}`))
+    this.rig.aim(-0.28, 7.6); this.mix.play('whoosh', { gain: 0.5 }); this.mix.preload(this.s.worlds.map(w => `voice/${w.d.line}`), true)
     this.ui.hint(matchMedia('(pointer: coarse)').matches ? 'Glisse pour tourner autour du sapin et monter. Touche ce qui brille.' : 'Glisse pour tourner, molette pour monter. Clique sur ce qui brille.', 9); this.quip('s_explore')
   }
   private async focus(i: number) {

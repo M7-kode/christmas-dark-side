@@ -1,16 +1,20 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { rng } from '../core/shared'
 import { dress, haloMaterial, std, tex } from './materials'
 import { groundY, trailX } from './terrain'
 import { taperTube } from './forest'
 
-const gltf = new GLTFLoader(), cache = new Map<string, Promise<THREE.Group>>()
+const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), cache = new Map<string, Promise<THREE.Group>>()
+/** Props nobody can see from the title screen wait for it to be up, so that the first picture comes sooner. */
+let open: () => void = () => {}, second: Promise<void> | null = new Promise<void>(r => { open = r })
+export function secondWave() { second = null; open() }
 /** Loads a scanned model once, dresses its materials, and hands out clones. Missing file = empty group, never a crash. */
 export function scan(name: string, snow = 0.75): Promise<THREE.Group> {
   const key = name + snow
-  if (!cache.has(key)) cache.set(key, gltf.loadAsync(`${import.meta.env.BASE_URL}models/${name}.glb`).then(g => {
+  if (!cache.has(key)) cache.set(key, (second && name !== 'wooden_lantern_01' ? second : Promise.resolve()).then(() => gltf.loadAsync(`${import.meta.env.BASE_URL}models/${name}.glb`)).then(g => {
     g.scene.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; const src = m.material as THREE.MeshStandardMaterial; m.material = /glass/i.test(src.name) ? new THREE.MeshStandardMaterial({ color: '#ffb765', transparent: true, opacity: 0.16, roughness: 0.1, depthWrite: false }) : dress(src.clone(), { snow, rim: 0.3 }) } })
     return g.scene
   }).catch(e => { console.warn('[noel] modèle indisponible :', name, e); return new THREE.Group() }))
