@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { Governor, readQuality } from './core/quality'
 import { Post } from './core/post'
+import { settled } from './core/loading'
 import { clamp, damp, U } from './core/shared'
 import { Stage } from './world/stage'
 import { CameraRig } from './story/camera'
@@ -23,14 +24,14 @@ async function boot() {
   renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.shadowMap.enabled = q.shadows; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false
   const post = new Post(renderer, q), cam = new THREE.PerspectiveCamera(45, 1, 0.1, 420), stage = new Stage(q, post, renderer), rig = new CameraRig(cam)
   await Promise.race([document.fonts.load('600 40px "Grenze Gotisch Variable"'), new Promise(r => setTimeout(r, 2500))])
-  await stage.build()
+  await stage.build(); await settled(30000, k => ui.loading(`On réveille le sapin… ${Math.round(k * 100)} %`))
   const forest = new Director(stage, rig, mixer, ui); let dir: Act = forest, reduced = motion.matches; forest.setReduced(reduced)
 
   // --- acts: the workshop is a separate download, built while the visitor reads the interlude
   let shop: Promise<import('./workshop/director').WorkshopDirector> | null = null, going = false
   const workshop = () => shop ??= (async () => {
     const [{ Workshop }, { WorkshopDirector }] = await Promise.all([import('./workshop/workshop'), import('./workshop/director')])
-    const w = new Workshop(q, renderer, stage); await w.build(); const d = new WorkshopDirector(w, post, rig, mixer, ui); await renderer.compileAsync(w.scene, cam).catch(() => {}); if (import.meta.env.DEV) Object.assign((window as unknown as { noel: object }).noel, { w, shop: d }); return d
+    const w = new Workshop(q, renderer, stage); await w.build(); await settled(25000, k => { if (going) ui.loading(`Digestion en cours… ${Math.round(k * 100)} %`) }); const d = new WorkshopDirector(w, post, rig, mixer, ui); await renderer.compileAsync(w.scene, cam).catch(() => {}); if (import.meta.env.DEV) Object.assign((window as unknown as { noel: object }).noel, { w, shop: d }); return d
   })().catch(e => { shop = null; throw e })
   const enterWorkshop = async (sound: boolean) => {
     if (going) return; going = true; ui.loading('Digestion en cours…')
