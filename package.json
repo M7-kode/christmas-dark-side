@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "voices": "uv run tools/make_voices.py && uv run tools/shrink_voices.py",
-    "sound": "uv run tools/make_sound.py && uv run tools/make_sound_act2.py && uv run tools/make_sound_act3.py",
+    "sound": "uv run tools/make_sound.py && uv run tools/make_sound_act2.py && uv run tools/make_sound_act3.py && uv run tools/make_sound_act4.py",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {

@@ -24,7 +24,7 @@ export class Workshop {
   get santa() { return this.act1.santa } get pignon() { return this.act1.pignon } get vinaigrette() { return this.act1.vinaigrette }
 
   async build() {
-    const s = this.scene, q = this.q, low = q.tier === 'low'; s.fog = new THREE.FogExp2('#1c0d07', 0.020); s.background = new THREE.Color('#050302')
+    const s = this.scene, q = this.q, low = q.light; s.fog = new THREE.FogExp2('#1c0d07', 0.020); s.background = new THREE.Color('#050302')
     this.room = makeRoom(q); s.add(this.room.group); await breathe(); this.line = new Line(); s.add(this.line.group); await breathe(); this.wrapper = new Wrapper(q.sculpt); s.add(this.wrapper.group); await breathe()
     this.stomach = new Stomach(); this.desk = new Desk(); s.add(this.stomach.group, this.desk.group); await breathe()
     const elf = async (k: keyof typeof ELVES) => { const e = new Elf(ELVES[k], q.sculpt * 0.9); e.target = this.eyeTarget; await breathe(); return e }

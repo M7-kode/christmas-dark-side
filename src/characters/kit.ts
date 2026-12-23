@@ -70,7 +70,7 @@ export class Eye {
   gaze(x: number, y: number) { this.ball.rotation.set(-y, x, 0) }
 }
 
-export type Mood = 'tired' | 'warm' | 'flat' | 'shifty' | 'dark' | 'panic' | 'sleep'
+export type Mood = 'tired' | 'warm' | 'flat' | 'shifty' | 'dark' | 'panic' | 'sleep' | 'fury' | 'wired'
 interface Face { lid: number; low: number; brow: number; tilt: number; smile: number; jitter: number }
 const MOODS: Record<Mood, Face> = {
   tired:  { lid: 0.62, low: 0.22, brow: -0.1, tilt: 0.28, smile: -0.3, jitter: 0 },
@@ -79,6 +79,8 @@ const MOODS: Record<Mood, Face> = {
   shifty: { lid: 0.40, low: 0.35, brow: 0.55, tilt: 0.25, smile: 0.25, jitter: 0.1 },
   dark:   { lid: 0.44, low: 0.30, brow: -0.55, tilt: -0.42, smile: 0.1, jitter: 0 },
   panic:  { lid: 0.0, low: 0.0, brow: 1.0, tilt: 0.5, smile: -0.6, jitter: 1 },
+  fury:   { lid: 0.12, low: 0.28, brow: -1.0, tilt: -0.62, smile: -0.9, jitter: 0.5 },
+  wired:  { lid: 0.0, low: 0.0, brow: 0.9, tilt: 0.0, smile: 1.0, jitter: 0.8 },
   sleep:  { lid: 1, low: 0.6, brow: 0, tilt: 0.1, smile: 0.3, jitter: 0 },
 }
 

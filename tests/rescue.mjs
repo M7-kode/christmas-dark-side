@@ -1,0 +1,7 @@
+// Does a weak phone get a second chance? node tests/rescue.mjs
+import puppeteer from 'puppeteer-core'
+const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', headless: true, args: ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--mute-audio'] }), p = await b.newPage(); await p.setViewport({ width: 360, height: 800, isMobile: true, hasTouch: true })
+const up = () => p.waitForFunction(() => document.body.dataset.state === 'threshold' && window.noel, { timeout: 40000 }), tier = () => p.evaluate(() => noel.q.tier), ok = (n, v) => console.log(v ? 'ok  ' : 'FAIL', n), U = 'http://localhost:5199/'
+await p.goto(U); await up(); const first = await tier(); await p.reload(); await up(); ok(`plain reload keeps the tier (${first})`, await tier() === first)
+await p.evaluate(() => sessionStorage.setItem('noel.alive', '1')); await p.evaluateOnNewDocument(() => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); sessionStorage.setItem('noel.alive', '1') } }); await p.reload(); await up(); ok('killed tab comes back light', await tier() === 'mini')
+await p.evaluate(() => { sessionStorage.removeItem('noel.light') }); await p.reload(); await up(); const nav = p.waitForNavigation({ timeout: 15000 }); await p.evaluate(() => noel.renderer.getContext().getExtension('WEBGL_lose_context').loseContext()); await nav; await up(); ok('lost graphics context restarts light', await tier() === 'mini'); await b.close()

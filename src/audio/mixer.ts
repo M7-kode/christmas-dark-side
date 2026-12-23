@@ -33,7 +33,7 @@ export class Mixer {
   unlock(muted: boolean) {
     this.muted = muted
     if (!this.ctx) try {
-      const c = this.ctx = new AudioContext(), comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3
+      const c = this.ctx = new AudioContext(matchMedia('(pointer: coarse)').matches ? { sampleRate: 32000 } : {}) /* decoded music is held in memory: a third less on phones */, comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3
       this.master = c.createGain(); this.master.gain.value = 0; this.master.connect(comp).connect(c.destination)
       const bus = (v: number, to: AudioNode = this.master) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g }
       this.music = bus(0.5); this.sfxG = bus(0.75); this.voice = bus(1); this.outside = bus(1, this.music); this.bus = bus; this.soft = bus(1, this.outside); this.full = bus(0, this.outside); this.applyPlace()

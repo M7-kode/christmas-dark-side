@@ -1,7 +1,7 @@
 import type { LineId } from '../audio/mixer'
 
 /** What the visitor really did, kept in their own browser and nowhere else. */
-export interface Dossier { name: string; act1: { shakes: number; star: number; moon: number; pokes: number; hidden: number; worlds: number } | null; act2: { parcels: number; hiccup: number; pokes: number } | null }
+export interface Dossier { name: string; act1: { shakes: number; star: number; moon: number; pokes: number; hidden: number; worlds: number } | null; act2: { parcels: number; hiccup: number; pokes: number } | null; act4?: { gifts: number; thanks: boolean } | null }
 const KEY = 'noel.dossier', EMPTY: Dossier = { name: '', act1: null, act2: null }
 export function readDossier(): Dossier { try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } } catch { return { ...EMPTY } } }
 export function record(p: Partial<Dossier>) { try { localStorage.setItem(KEY, JSON.stringify({ ...readDossier(), ...p })) } catch { /* private mode: the court will improvise */ } }

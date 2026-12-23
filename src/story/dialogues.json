@@ -31,6 +31,18 @@
     "ours": {
       "name": "L’ours, contrôle qualité",
       "color": "#E8B27A"
+    },
+    "burnout": {
+      "name": "Burnout, renne de tête",
+      "color": "#E2C39A"
+    },
+    "syndic": {
+      "name": "Syndic, délégué des rennes",
+      "color": "#F0A08C"
+    },
+    "vertigo": {
+      "name": "Vertigo, renne qui a le vertige",
+      "color": "#B9E3F2"
     }
   },
   "lines": {
@@ -771,6 +783,302 @@
       "text": "Le sapin n'a jamais demandé qu'on le remercie. C'est bien le problème.",
       "mood": "dark",
       "gap": 0.6
+    },
+    "z_land": {
+      "who": "santa",
+      "text": "Ah. Les renforts.",
+      "mood": "flat",
+      "gap": 0.4
+    },
+    "z_state": {
+      "who": "pignon",
+      "text": "Bilan ! Le traîneau est gelé ! Les rennes sont à plat ! Moi, ça va ! Non !",
+      "mood": "panic",
+      "gap": 0.3
+    },
+    "z_delay": {
+      "who": "vinaigrette",
+      "text": "Départ prévu à minuit. Il est minuit. Depuis vingt minutes.",
+      "mood": "flat",
+      "gap": 0.4
+    },
+    "z_calm": {
+      "who": "santa",
+      "text": "Je suis calme. Le thermomètre exagère.",
+      "mood": "shifty",
+      "gap": 0.5
+    },
+    "z_go": {
+      "who": "santa",
+      "text": "Réveille mes rennes. Gentiment. Ils mordent.",
+      "mood": "dark",
+      "gap": 0.4
+    },
+    "zb_1": {
+      "who": "burnout",
+      "text": "Cinq minutes. Ou un siècle.",
+      "mood": "sleep",
+      "gap": 0.3
+    },
+    "zb_2": {
+      "who": "burnout",
+      "text": "Je rêvais que j'étais un vélo. C'était bien.",
+      "mood": "tired",
+      "gap": 0.3
+    },
+    "zb_3": {
+      "who": "burnout",
+      "text": "Du café ? Du café ! Je vois les couleurs du temps !",
+      "mood": "wired",
+      "gap": 0.4,
+      "say": "Du café ? Du café ! Je vois les couleurs du temps !"
+    },
+    "zs_1": {
+      "who": "syndic",
+      "text": "On ne vole pas. On négocie. Faites une offre.",
+      "mood": "flat",
+      "gap": 0.3
+    },
+    "zs_carrot": {
+      "who": "syndic",
+      "text": "Des carottes. Depuis deux cents ans, des carottes.",
+      "mood": "flat",
+      "gap": 0.3
+    },
+    "zs_bonus": {
+      "who": "syndic",
+      "text": "Une prime ? En quoi ? En carottes ?",
+      "mood": "shifty",
+      "gap": 0.3
+    },
+    "zs_thanks": {
+      "who": "syndic",
+      "text": "Merci ? Personne ne nous l'avait jamais dit.",
+      "mood": "tired",
+      "gap": 0.8
+    },
+    "zs_done": {
+      "who": "syndic",
+      "text": "La grève est levée. Ne me regardez pas pleurer.",
+      "mood": "warm",
+      "gap": 0.3
+    },
+    "zs_santa": {
+      "who": "santa",
+      "text": "C'était ça ? C'était gratuit ?",
+      "mood": "flat",
+      "gap": 0.5
+    },
+    "zv_1": {
+      "who": "vertigo",
+      "text": "Je ne regarde pas ! On est hauts ?",
+      "mood": "panic",
+      "gap": 0.3
+    },
+    "zv_2": {
+      "who": "vinaigrette",
+      "text": "On est par terre.",
+      "mood": "flat",
+      "gap": 0.3
+    },
+    "zv_3": {
+      "who": "vertigo",
+      "text": "C'est déjà beaucoup !",
+      "mood": "panic",
+      "gap": 0.3
+    },
+    "zv_4": {
+      "who": "vertigo",
+      "text": "Ah. Avec l'écharpe, je n'ai plus peur. Je n'ai plus rien, d'ailleurs.",
+      "mood": "warm",
+      "gap": 0.4
+    },
+    "zr_1": {
+      "who": "santa",
+      "text": "Un renne. Très bien. Je respire. Regarde comme je respire.",
+      "mood": "flat",
+      "gap": 0.3
+    },
+    "zr_2": {
+      "who": "santa",
+      "text": "Qui a posé un frein à main sur un traîneau ? Qui ?",
+      "mood": "dark",
+      "gap": 0.3
+    },
+    "zr_push": {
+      "who": "ressort",
+      "text": "Je pousse ! Je pousse ! Ça ne bouge pas ! C'est génial !",
+      "mood": "panic",
+      "gap": 0.3
+    },
+    "zf_1": {
+      "who": "pignon",
+      "text": "Patron ? Petite chose. On a perdu la liste.",
+      "mood": "panic",
+      "gap": 0.2
+    },
+    "zf_2": {
+      "who": "santa",
+      "text": "Laquelle ?",
+      "mood": "dark",
+      "gap": 0.9
+    },
+    "zf_3": {
+      "who": "pignon",
+      "text": "Toutes.",
+      "mood": "panic",
+      "gap": 0.6
+    },
+    "zf_boom": {
+      "who": "santa",
+      "text": "Assez ! Deux siècles que je souris ! J'ai mal aux joues !",
+      "mood": "fury",
+      "gap": 0.4
+    },
+    "zf_more": {
+      "who": "santa",
+      "text": "Tout le monde dans ce traîneau ! Même les cadeaux ! Même l'ours !",
+      "mood": "fury",
+      "gap": 0.5
+    },
+    "zf_after": {
+      "who": "vinaigrette",
+      "text": "Le traîneau a dégelé. Il a eu peur.",
+      "mood": "shifty",
+      "gap": 0.4
+    },
+    "zf_board": {
+      "who": "santa",
+      "text": "Toi. Tu conduis.",
+      "mood": "dark",
+      "gap": 0.3
+    },
+    "zl_1": {
+      "who": "santa",
+      "text": "Accrochez-vous.",
+      "mood": "dark",
+      "gap": 0.1
+    },
+    "zl_2": {
+      "who": "burnout",
+      "text": "Je sens mes sabots ! Tous les huit !",
+      "mood": "wired",
+      "gap": 0.1
+    },
+    "zl_3": {
+      "who": "pignon",
+      "text": "Les cadeaux tombent ! Rattrape-les !",
+      "mood": "panic",
+      "gap": 0.2
+    },
+    "zl_moon": {
+      "who": "santa",
+      "text": "Tu vois. Tout se passe très bien.",
+      "mood": "warm",
+      "gap": 0.5
+    },
+    "zl_4": {
+      "who": "vertigo",
+      "text": "Mon écharpe s'envole. Je peux regarder ?",
+      "mood": "flat",
+      "gap": 0.3
+    },
+    "zl_5": {
+      "who": "vinaigrette",
+      "text": "Non.",
+      "mood": "shifty",
+      "gap": 0.2
+    },
+    "zl_6": {
+      "who": "vertigo",
+      "text": "On est hauts !",
+      "mood": "panic",
+      "gap": 0.1
+    },
+    "zl_7": {
+      "who": "pignon",
+      "text": "Le sapin ! Il a la bouche ouverte !",
+      "mood": "panic",
+      "gap": 0.1
+    },
+    "zl_8": {
+      "who": "santa",
+      "text": "Freine ! Où est le frein ?",
+      "mood": "fury",
+      "gap": 0.2
+    },
+    "zl_9": {
+      "who": "vinaigrette",
+      "text": "Tu l'as fait retirer.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "zd_1": {
+      "who": "santa",
+      "text": "Je ne suis plus calme.",
+      "mood": "flat",
+      "gap": 1.0
+    },
+    "zd_2": {
+      "who": "vinaigrette",
+      "text": "Techniquement, tout est livré. Au même endroit.",
+      "mood": "flat",
+      "gap": 0.7
+    },
+    "zd_3": {
+      "who": "edredon",
+      "text": "C'est la nuit ? Enfin.",
+      "mood": "sleep",
+      "gap": 0.9
+    },
+    "zk_santa": {
+      "who": "santa",
+      "text": "Ne me touche pas. Je bous.",
+      "mood": "dark",
+      "gap": 0.2
+    },
+    "zk_pignon": {
+      "who": "pignon",
+      "text": "J'ai couru trois fois autour du problème ! Il est rond !",
+      "mood": "panic",
+      "gap": 0.2
+    },
+    "zk_vin": {
+      "who": "vinaigrette",
+      "text": "Je coordonne. C'est comme aider, mais assis.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "zk_bear": {
+      "who": "ours",
+      "text": "Je suis copilote. J'ai un œil sur la route.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "zk_sleigh": {
+      "who": "vinaigrette",
+      "text": "Il est coincé. Comme nous tous.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "zk_temp": {
+      "who": "pignon",
+      "text": "À cent degrés, il chante ! Et personne ne veut ça !",
+      "mood": "panic",
+      "gap": 0.2
+    },
+    "zk_ressort": {
+      "who": "ressort",
+      "text": "Je suis un ressort ! Je suis fait pour ça !",
+      "mood": "warm",
+      "gap": 0.2
+    },
+    "zx_board": {
+      "who": "vinaigrette",
+      "text": "Vol 1822. Un merci. Jamais décollé.",
+      "mood": "shifty",
+      "gap": 0.6,
+      "say": "Vol dix-huit cent vingt-deux. Un merci. Jamais décollé."
     }
   }
 }

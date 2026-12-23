@@ -22,7 +22,7 @@ async function boot() {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }) }
   catch { ui.fatal('Le sapin refuse de pousser.', 'Ton navigateur n’a pas réussi à démarrer la 3D (WebGL 2). Essaie une version récente de Chrome, Firefox ou Safari, ou active l’accélération matérielle.'); return }
   const { q, gpu, auto } = readQuality(renderer.getContext())
-  renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.shadowMap.enabled = q.shadows; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false
+  renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.shadowMap.enabled = q.shadows; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false; renderer.debug.checkShaderErrors = import.meta.env.DEV // asking for errors makes the browser wait for each shader in turn
   const post = new Post(renderer, q), cam = new THREE.PerspectiveCamera(45, 1, 0.1, 420), stage = new Stage(q, post, renderer), rig = new CameraRig(cam)
   await Promise.race([document.fonts.load('600 40px "Grenze Gotisch Variable"'), new Promise(r => setTimeout(r, 2500))])
   await stage.build(); await settled(30000, k => ui.loading(`On réveille le sapin… ${Math.round(k * 100)} %`))
@@ -49,7 +49,7 @@ async function boot() {
   addEventListener('noel:interlude', e => void prepare((e as CustomEvent<number>).detail).catch(() => {}))
   let reached = 1; try { reached = +(localStorage.getItem('noel.act') ?? 1) } catch { /* private mode */ } ui.unlock(Math.max(reached, +(new URLSearchParams(location.search).get('acte') ?? 1)))
 
-  const cap = Math.min(q.maxScale, devicePixelRatio), known = +(sessionStorage.getItem('noel.scale') ?? 0), gov = new Governor(Math.min(q.minScale, cap), cap, known ? Math.min(cap, known) : q.tier === 'low' ? Math.min(cap, 0.8) : cap) // start where this machine is known to be comfortable
+  const cap = Math.min(q.maxScale, devicePixelRatio), known = +(sessionStorage.getItem('noel.scale') ?? 0), gov = new Governor(Math.min(q.minScale, cap), cap, known ? Math.min(cap, known) : q.light ? Math.min(cap, q.tier === 'mini' ? 0.62 : 0.8) : cap) // start where this machine is known to be comfortable
   const resize = () => { const w = innerWidth, h = innerHeight, s = gov.scale; renderer.setSize(w, h, false); renderer.setPixelRatio(1); canvas.width = Math.round(w * cap); canvas.height = Math.round(h * cap); renderer.setViewport(0, 0, canvas.width, canvas.height); post.resize(Math.round(w * s), Math.round(h * s), w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); const px = h * s / (2 * Math.tan(25 * Math.PI / 180)); dir.resize(px) }
   addEventListener('resize', resize); resize()
 
@@ -69,7 +69,7 @@ async function boot() {
   addEventListener('deviceorientation', e => { if (e.gamma !== null && e.beta !== null && matchMedia('(pointer: coarse)').matches) mouse.set(clamp(e.gamma / 30, -1, 1), clamp((e.beta - 45) / 40, -1, 1) * -0.6) })
   motion.addEventListener('change', e => { reduced = e.matches; dir.setReduced(reduced) })
   document.addEventListener('visibilitychange', () => { mixer.suspend(document.hidden); last = performance.now() })
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ui.fatal('Le fusible a sauté. Le vrai, cette fois.', 'La carte graphique a coupé la scène. Recharge la page pour relancer l’histoire, au besoin en qualité légère.') })
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); try { if (sessionStorage.getItem('noel.light') !== '1') { sessionStorage.setItem('noel.light', '1'); location.reload(); return } } catch { /* private mode */ } ui.fatal('Le fusible a sauté. Le vrai, cette fois.', 'La carte graphique a coupé la scène. Recharge la page pour relancer l’histoire, au besoin en qualité légère.') })
 
   let last = performance.now()
   const frame = (dt: number) => {

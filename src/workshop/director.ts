@@ -28,7 +28,7 @@ export class WorkshopDirector extends Act {
   private focused = -1; private step = [0, 0, 0, 0]; private done = [false, false, false, false]; private busy = false; private tugs = 0; private stats = { parcels: 0, hiccup: 0, pokes: 0 }; private wrap = new GiftWrap(); private gulpT = 0
   constructor(private w: Workshop, private post: Post, rig: CameraRig, mix: Mixer, ui: UI) { super(rig, mix, ui); w.scene.add(this.wrap.group); w.line.onSwallow = i => { if (!i.open && this.t - this.gulpT > 3) { this.gulpT = this.t; mix.play('gulp', { gain: 0.35, pan: 0.6 }) } }; w.line.onWrap = () => { w.wrapper.chew = 1; if (this.state !== 'end') mix.play('pop', { gain: 0.12, rate: 0.7 }) } }
   get scene() { return this.w.scene }
-  protected actor(who: Who): Performer | null { const w = this.w; return ({ santa: w.santa, pignon: w.pignon, vinaigrette: w.vinaigrette, preavis: w.preavis, edredon: w.edredon, ressort: w.ressort, etiquette: w.etiquette, ours: w.bear } as Record<Who, Performer>)[who] ?? null }
+  protected actor(who: Who): Performer | null { const w = this.w; return ({ santa: w.santa, pignon: w.pignon, vinaigrette: w.vinaigrette, preavis: w.preavis, edredon: w.edredon, ressort: w.ressort, etiquette: w.etiquette, ours: w.bear } as Partial<Record<Who, Performer>>)[who] ?? null }
   pick(ray: THREE.Ray) { return this.w.pick(ray) }
   resize(px: number) { this.w.bursts.px.value = px; this.w.room.px.value = px }
   private captive(): Elf | null { return [this.w.edredon, this.w.ressort, this.w.etiquette][this.step[0]] ?? null }

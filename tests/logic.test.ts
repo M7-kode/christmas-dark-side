@@ -16,10 +16,14 @@ describe('quality', () => {
     expect(guessTier('ANGLE (Intel(R) HD Graphics 4600)', 4, 8, false)).toBe('low')
     expect(guessTier('NVIDIA GeForce RTX 4070', 16, 32, false)).toBe('high')
     expect(guessTier('Apple GPU', 6, 4, true)).toBe('medium')
-    expect(guessTier('Mali-G52', 8, 4, true)).toBe('low')
+    expect(guessTier('Mali-G52', 8, 4, true)).toBe('mini')
+    expect(guessTier('Adreno (TM) 610', 8, 4, true)).toBe('mini')
+    expect(guessTier('Adreno (TM) 660', 8, 8, true)).toBe('low')
+    expect(guessTier('Mali-G715', 8, 8, true)).toBe('low')
   })
   it('lowers resolution when slow, never below the floor, and ignores hitches', () => {
-    const g = new Governor(0.5, 1); for (let i = 0; i < 600; i++) g.tick(0.05); expect(g.scale).toBe(0.5)
+    const g = new Governor(0.5, 1); for (let i = 0; i < 600; i++) g.tick(0.030 + 0.05 * g.scale * g.scale); expect(g.scale).toBe(0.5)
+    const c = new Governor(0.5, 1); for (let i = 0; i < 900; i++) c.tick(0.05); expect(c.scale).toBe(1) // slow for another reason: stay sharp
     const h = new Governor(0.5, 1); h.tick(3); expect(h.scale).toBe(1)
     for (let i = 0; i < 4000; i++) g.tick(0.016); expect(g.scale).toBe(1)
   })

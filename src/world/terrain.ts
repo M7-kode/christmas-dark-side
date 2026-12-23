@@ -15,8 +15,8 @@ export function groundY(x: number, z: number) {
   return lerp(hills + far, fbm(x * 0.2, z * 0.2, 2) * 0.35 - trail * 0.12, flat) + mound
 }
 
-export function makeTerrain(shadows: boolean) {
-  const size = 280, seg = 170
+export function makeTerrain(shadows: boolean, seg = 170) {
+  const size = 280
   const g = new THREE.PlaneGeometry(size, size, seg, seg); g.rotateX(-Math.PI / 2); g.translate(0, 0, 40)
   const p = g.attributes.position as THREE.BufferAttribute
   for (let i = 0; i < p.count; i++) p.setY(i, groundY(p.getX(i), p.getZ(i)))

@@ -9,6 +9,7 @@ import type { Bulb } from './garland'
 
 /** A fir frond made of actual needles (one triangle each) plus a ridge of snow on the stem. */
 function frondGeometry(twigs: number, needles: number) {
+  const W = 0.0105 * Math.max(1, 7 / needles) // fewer needles, but wider: the frond keeps its density
   const R = rng(5), pos: number[] = [], nor: number[] = [], tip: number[] = [], snow: number[] = []
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
   const stem = (z: number) => V(0, 0.16 * z - 0.42 * z * z + 0.12 * z * z * z, z)
@@ -21,7 +22,7 @@ function frondGeometry(twigs: number, needles: number) {
       const u = (i + 0.4) / n, p = at(u)
       for (const s of [-1, 1]) {
         const lift = 0.16 + R() * 0.38, d = dir.clone().multiplyScalar(0.72 + R() * 0.3).addScaledVector(side, s * (0.8 + R() * 0.25)).add(V(0, lift, 0)).normalize()
-        const L = size * (0.8 + R() * 0.45) * (1 - u * 0.35), w = dir.clone().multiplyScalar(0.0105)
+        const L = size * (0.8 + R() * 0.45) * (1 - u * 0.35), w = dir.clone().multiplyScalar(W)
         tri(p.clone().sub(w), p.clone().add(w), p.clone().addScaledVector(d, L), V(s * 0.35, 1, 0.2).normalize(), t0 + u * 0.25, t0 + u * 0.25 + 0.5, 0)
       }
     }
@@ -59,7 +60,7 @@ export function makeFoliage(q: Quality, bulbs: Bulb[]) {
     // More fronds where there is more surface (low), via a square-root law.
     const t = i < q.fronds * 0.13 ? 0.72 + 0.28 * R() : i < q.fronds * 0.34 ? 0.42 + 0.34 * R() : 0.8 * (1 - Math.sqrt(1 - R() * 0.985)) + 0.005
     const a = R() * Math.PI * 2 - Math.PI
-    if (Math.abs(a) > 2.2 && R() < 0.45) continue // the back is rarely seen
+    if (Math.abs(a) > 2.2 && (R() < 0.45 || q.tier === 'mini')) continue // the back is rarely seen
     const layer = R(), k = 0.62 + 0.33 * layer
     surface(t, a, k, P)
     const c = spine.getPoint(t), out = P.clone().sub(c).normalize(), size = (t > 0.72 ? 1.35 + 0.6 * R() : 1.95 + R() * 1.0) * (1 - t * 0.25)

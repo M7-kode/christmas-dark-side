@@ -101,7 +101,7 @@ function beam(n: number) {
 }
 
 export function makeRoom(q: Quality) {
-  const g = new THREE.Group(), low = q.tier === 'low'; g.add(shell(), ribs(), galleries(low))
+  const g = new THREE.Group(), low = q.light; g.add(shell(), ribs(), galleries(low))
   const floor = new THREE.Mesh(new THREE.CircleGeometry(WALL + 1.5, 48).rotateX(-Math.PI / 2), dress(new THREE.MeshStandardMaterial({ map: tex('weathered_brown_planks_col', 9, true), normalMap: tex('weathered_brown_planks_nor', 9), roughnessMap: tex('weathered_brown_planks_rgh', 9), color: '#b58058', roughness: 1.25, envMapIntensity: 1.0 }), { rim: 0.06 })); floor.receiveShadow = true; g.add(floor)
   const p = pit(), u = uvula(), b = beam(low ? 260 : 700); g.add(p.group, u.pivot, b.group)
   // Lanterns on chains: the only honest light in the building.

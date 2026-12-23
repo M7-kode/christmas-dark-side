@@ -37,14 +37,14 @@ export class Stage {
 
   async build() {
     const { scene, q } = this; scene.fog = new THREE.FogExp2(U.fogColor.value, U.fogDensity.value)
-    scene.add(makeSky(), makeTerrain(q.shadows)); this.moon = makeMoon(); scene.add(this.moon.group); this.lights(); await breathe()
+    scene.add(makeSky(), makeTerrain(q.shadows, q.tier === 'mini' ? 84 : 170)); this.moon = makeMoon(); scene.add(this.moon.group); this.lights(); await breathe()
     scene.add(makeForest(q.forest)); this.snow = makeSnow(q.snow); scene.add(this.snow, this.bursts.points); await breathe()
     const bulbs = layGarland(q.bulbs); scene.add(makeFoliage(q, bulbs), makeGarland(bulbs)); await breathe()
-    this.star = makeStar(); this.face = makeFace(); scene.add(this.star.group, this.face.group, makeWatchers()); this.baubles = makeBaubles(q.tier === 'low' ? 64 : 96); scene.add(this.baubles.group); await breathe()
+    this.star = makeStar(); this.face = makeFace(); scene.add(this.star.group, this.face.group, makeWatchers()); this.baubles = makeBaubles(q.tier === 'mini' ? 40 : q.light ? 64 : 96); scene.add(this.baubles.group); await breathe()
     this.santa = new Santa(q.sculpt, q.fur); this.santa.group.position.set(-4.7, groundY(-4.7, 13), 13); this.santa.group.rotation.y = 0.24; scene.add(this.santa.group); await breathe()
     this.pignon = new Elf(ELVES.pignon, q.sculpt); this.vinaigrette = new Elf(ELVES.vinaigrette, q.sculpt); const h = this.vinaigrette.group; h.position.copy(this.hidden.p); h.rotation.y = this.hidden.a; h.scale.setScalar(0.95); this.vinaigrette.sit = 1; h.add(makeDesk()); scene.add(this.pignon.group, h); await breathe()
     const w = makeWorlds(); this.worlds = w.worlds; this.worldLight = w.light; scene.add(w.group); await breathe()
-    this.clearing = makeClearing(); scene.add(this.clearing.group, makeLampPosts(q.tier === 'low' ? 7 : 11))
+    this.clearing = makeClearing(); scene.add(this.clearing.group, makeLampPosts(q.light ? 7 : 11))
     new HDRLoader().load(`${import.meta.env.BASE_URL}tex/night.hdr`, t => { t.mapping = THREE.EquirectangularReflectionMapping; this.environment(t) }, undefined, () => console.warn('[noel] ciel HDR indisponible, reflets simplifiés'))
     this.environment(null); this.collect(); this.reset()
   }
@@ -86,12 +86,12 @@ export class Stage {
 
   update(dt: number, cam: THREE.Camera, mouse: THREE.Vector2, focus: number) {
     const t = U.time.value; this.eyeTarget.copy(cam.position); this.eyeTarget.x += mouse.x * 1.6; this.eyeTarget.y += mouse.y * 1.0
-    U.shake.value *= Math.exp(-dt * 1.5); const near = cam.position.z < 40; this.santa.group.visible = near
+    U.shake.value *= Math.exp(-dt * 1.5); const near = cam.position.z < 40; this.santa.group.visible = near; this.vinaigrette.group.visible = near; this.clearing.group.visible = !this.q.light || cam.position.z < 70
     if (near) { this.santa.update(dt); if (this.pignon.group.visible) this.pignon.update(dt) }
     this.peekT = Math.max(0, this.peekT - dt); const V = this.vinaigrette, hang = this.peekT > 0 ? 1 : 0, seen = (Math.sin(t * 0.37) > -0.2 ? 0.7 : 0.15); if (near && V.group.visible) { const k = damp(V.group.userData.k ?? 0, Math.max(hang, seen), 5, dt); V.group.userData.k = k; V.target = this.eyeTarget; const r = -0.75 + k * 1.0; V.group.rotation.z = Math.sin(t * 1.1) * 0.05; V.group.position.set(this.hidden.p.x + Math.sin(this.hidden.a) * r, this.hidden.p.y, this.hidden.p.z + Math.cos(this.hidden.a) * r); V.update(dt) }
     this.star.swing.rotation.set(Math.sin(t * 0.8) * 0.05, 0, Math.sin(t * 0.63) * 0.09 + U.shake.value * Math.sin(t * 9) * 0.3); this.star.body.rotation.y = Math.sin(t * 0.5) * 0.7
     if (near) this.baubles.update(t, dt)
-    this.worlds.forEach((w, i) => { w.vel += -w.ang * 9 * dt; w.vel *= Math.exp(-dt * 1.2); w.ang += w.vel * dt; w.swing.rotation.z = w.ang * 0.4 + Math.sin(t * 0.9 + i) * 0.022 + U.shake.value * Math.sin(t * 8 + i) * 0.12; w.d.group.visible = cam.position.distanceToSquared(w.center) < 1100 && this.v.copy(cam.position).sub(w.center).normalize().dot(w.out) > -0.3; if (w.d.group.visible && (focus < 0 || focus === i)) w.d.update(t + i * 7, dt, i === focus ? 1 : 0) })
+    this.worlds.forEach((w, i) => { w.vel += -w.ang * 9 * dt; w.vel *= Math.exp(-dt * 1.2); w.ang += w.vel * dt; w.swing.rotation.z = w.ang * 0.4 + Math.sin(t * 0.9 + i) * 0.022 + U.shake.value * Math.sin(t * 8 + i) * 0.12; w.d.group.visible = cam.position.distanceToSquared(w.center) < (this.q.tier === 'mini' ? 330 : 1100) && this.v.copy(cam.position).sub(w.center).normalize().dot(w.out) > -0.3; if (w.d.group.visible && (focus < 0 || focus === i)) w.d.update(t + i * 7, dt, i === focus ? 1 : 0) })
     this.clearing.update(t); this.bursts.update(dt)
     const fl = 0.9 + 0.1 * Math.sin(t * 7.3) * Math.sin(t * 3.1), g = Math.min(1, U.glow.value); this.mouthLight.intensity = (7 + 42 * U.maw.value) * fl * (0.25 + 0.75 * g); this.key.intensity = 58 * (0.18 + 0.82 * g); this.hemi.intensity = 0.22 + 0.2 * U.moon.value; this.moonLight.intensity = 1.7 * U.moon.value; void this.face
   }

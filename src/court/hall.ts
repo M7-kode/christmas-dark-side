@@ -14,9 +14,16 @@ const FOG = /* glsl */`vec3 haze(vec3 c, float d){ float f = 1.0 - exp(-d*d*0.00
 /** The floor is a slice of the trunk: one ring per year, every child of that year written in it. */
 function slice() {
   const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d')!, img = x.createImageData(S, S), D = img.data
+  // Noise sampled a million times was two seconds of frozen phone: tables give the same wood for a tenth of the price.
+  const G = 96, warp = new Float32Array((G + 1) * (G + 1)), T = 128, grain = new Float32Array(T * T), rings = Array.from({ length: 80 }, (_, k) => fbm(k * 3.7, 1, 2))
+  for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) warp[j * (G + 1) + i] = fbm((i / G - 0.47) * 6 + 9, (j / G - 0.52) * 6 + 9, 3)
+  for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) grain[j * T + i] = fbm(i * 0.117, j * 0.117, 2)
+  const bent = (i: number, j: number) => { const x = i / S * G, y = j / S * G, a = Math.floor(x), b = Math.floor(y), p = x - a, q = y - b, o = b * (G + 1) + a; return (warp[o] * (1 - p) + warp[o + 1] * p) * (1 - q) + (warp[o + G + 1] * (1 - p) + warp[o + G + 2] * p) * q }
+  // Mirrored, so that the tile has no seam.
+  const speck = (i: number, j: number) => { const a = i % (2 * T), b = j % (2 * T); return grain[(b < T ? b : 2 * T - 1 - b) * T + (a < T ? a : 2 * T - 1 - a)] }
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-    const u = (i / S - 0.47) * 2, v = (j / S - 0.52) * 2, a = Math.atan2(v, u), r = Math.hypot(u, v) * (1 + 0.035 * Math.sin(a * 3 + 1) + 0.02 * Math.sin(a * 7)), w = fbm(u * 3 + 9, v * 3 + 9, 3), k = (r + w * 0.05) * 46, f = k - Math.floor(k)
-    const ring = Math.pow(f, 5), tone = 0.62 + 0.25 * fbm(Math.floor(k) * 3.7, 1, 2) + 0.12 * fbm(u * 60, v * 60, 2), heart = Math.exp(-r * 2.1), edge = r > 0.93 ? Math.max(0.2, 1 - (r - 0.93) * 9) : 1, m = tone * (1 - 0.55 * ring) * edge * (1 - 0.32 * heart), o = (j * S + i) * 4
+    const u = (i / S - 0.47) * 2, v = (j / S - 0.52) * 2, a = Math.atan2(v, u), r = Math.hypot(u, v) * (1 + 0.035 * Math.sin(a * 3 + 1) + 0.02 * Math.sin(a * 7)), w = bent(i, j), k = (r + w * 0.05) * 46, f = k - Math.floor(k)
+    const ring = Math.pow(f, 5), tone = 0.62 + 0.25 * rings[Math.min(79, Math.floor(k))] + 0.12 * speck(i, j), heart = Math.exp(-r * 2.1), edge = r > 0.93 ? Math.max(0.2, 1 - (r - 0.93) * 9) : 1, m = tone * (1 - 0.55 * ring) * edge * (1 - 0.32 * heart), o = (j * S + i) * 4
     D[o] = 214 * m; D[o + 1] = 156 * m * (1 - heart * 0.18); D[o + 2] = 104 * m * (1 - heart * 0.3); D[o + 3] = 255 }
   x.putImageData(img, 0, 0); x.translate(S * 0.47, S * 0.52)
   // Drying cracks, then the years, burnt in with an iron.
@@ -95,4 +102,4 @@ function roots() {
   const R = rng(5), l: THREE.BufferGeometry[] = []; for (let i = 0; i < 22; i++) { const a = R() * 6.283, r = 3 + R() * 5.4, L = 3 + R() * 6; l.push(taperTube([V(Math.sin(a) * r, -2.6, Math.cos(a) * r), V(Math.sin(a + 0.1) * r * 1.05, -3.6 - L * 0.3, Math.cos(a + 0.1) * r * 1.05), V(Math.sin(a - 0.1) * r * 0.9, -3.4 - L * 0.7, Math.cos(a - 0.1) * r * 0.9), V(Math.sin(a + 0.2) * r, -3.4 - L, Math.cos(a + 0.2) * r)], t => 0.34 * (1 - t * 0.9), 12, 6)) }
   return new THREE.Mesh(mergeGeometries(l)!, std({ color: '#5b4438', roughness: 0.9 }, { rim: 1.0 }))
 }
-export function makeHall(q: Quality) { const g = new THREE.Group(), low = q.tier === 'low'; g.add(abyss(), slice(), roots(), archive(low), flock(low ? 110 : 220)); return g }
+export function makeHall(q: Quality) { const g = new THREE.Group(), low = q.light; g.add(abyss(), slice(), roots(), archive(low), flock(low ? 110 : 220)); return g }
