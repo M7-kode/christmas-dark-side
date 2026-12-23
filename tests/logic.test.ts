@@ -11,6 +11,15 @@ import { groundY, trailX } from '../src/world/terrain'
 import { itemPose, U_END, U_IN, U_OUT } from '../src/workshop/line'
 import { HOLE, station, wallR } from '../src/workshop/room'
 
+import { CATCH, LEGS, REACH, slots } from '../src/disaster/flight'
+import { rampY, snowY } from '../src/disaster/runway'
+
+describe('flight', () => {
+  it('puts every gift within reach, one side after the other', () => { const L = slots(14); expect(L).toHaveLength(14); L.forEach((s, i) => { expect(Math.abs(s.x)).toBeLessThanOrEqual(REACH.x); expect(Math.abs(s.y)).toBeLessThanOrEqual(REACH.y); expect(Math.sign(s.x)).toBe(i % 2 ? 1 : -1); if (i) expect(s.u).toBeGreaterThan(L[i - 1].u) }) })
+  it('needs some steering: nobody catches everything by doing nothing', () => { expect(slots(14).filter(s => Math.hypot(s.x, s.y) < CATCH).length).toBeLessThan(9) })
+  it('ends inside the mouth of the tree', () => { const p = LEGS.fall.getPointAt(1); expect(Math.abs(p.x)).toBeLessThan(0.5); expect(p.z).toBeLessThan(8); expect(p.y).toBeLessThan(5) })
+  it('has a flat pad and a rising ramp', () => { expect(rampY(3)).toBeCloseTo(rampY(8)); expect(rampY(26)).toBeGreaterThan(rampY(15) + 3); expect(Math.abs(snowY(0, 0))).toBeLessThan(0.3) })
+})
 describe('quality', () => {
   it('picks a tier from the GPU name', () => {
     expect(guessTier('ANGLE (Intel(R) HD Graphics 4600)', 4, 8, false)).toBe('low')

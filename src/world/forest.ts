@@ -15,6 +15,12 @@ export function taperTube(pts: THREE.Vector3[], radius: (t: number) => number, s
   return g
 }
 
+/** A cartoon fir: five ragged skirts, one on top of the other. */
+export const firGeometry = () => mergeGeometries([0, 1, 2, 3, 4].map(k => {
+    const c = new THREE.ConeGeometry(1.15 - k * 0.2, 1.25, 11, 1, true), a = c.attributes.position as THREE.BufferAttribute
+    for (let i = 0; i < a.count; i++) if (a.getY(i) < 0) { const j = i % 2 ? 1.12 : 0.62; a.setXYZ(i, a.getX(i) * j, a.getY(i) - (i % 2 ? 0.14 : 0), a.getZ(i) * j) }
+    c.translate(Math.sin(k * 3) * 0.05, -1.1 + k * 0.72, 0); return c }))!
+
 /** One bare, wind-bitten tree whose twigs end in curls. */
 function crookedTree(seed: number) {
   const R = rng(seed), out: THREE.BufferGeometry[] = []
@@ -59,10 +65,7 @@ export function makeForest(count: number) {
     inst.computeBoundingSphere(); g.add(inst)
   }
   // Distant ridge of firs: flat silhouettes, already lost in haze.
-  const tri = mergeGeometries([0, 1, 2, 3, 4].map(k => {
-    const c = new THREE.ConeGeometry(1.15 - k * 0.2, 1.25, 11, 1, true), a = c.attributes.position as THREE.BufferAttribute
-    for (let i = 0; i < a.count; i++) if (a.getY(i) < 0) { const j = i % 2 ? 1.12 : 0.62; a.setXYZ(i, a.getX(i) * j, a.getY(i) - (i % 2 ? 0.14 : 0), a.getZ(i) * j) }
-    c.translate(Math.sin(k * 3) * 0.05, -1.1 + k * 0.72, 0); return c }))!, n = 240
+  const tri = firGeometry(), n = 240
   const ridge = new THREE.InstancedMesh(tri, new THREE.MeshBasicMaterial({ color: '#05090f', fog: true, side: THREE.DoubleSide }), n)
   for (let i = 0; i < n; i++) {
     const a = R() * Math.PI * 2, r = 58 + R() * 52; let x = Math.sin(a) * r; const z = 30 + Math.cos(a) * r, s = 2 + R() * 3.2; if (z > 0 && Math.abs(x - trailX(z)) < 26) x = trailX(z) + (x < 0 ? -1 : 1) * (26 + R() * 30)

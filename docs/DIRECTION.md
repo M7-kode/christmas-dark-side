@@ -44,7 +44,14 @@ Le visiteur est pris pour le plombier. Tout ce qu'il répare remet la digestion 
 
 Secret : la luette, tirée trois fois, donne le hoquet à tout l'atelier.
 
-## Actes suivants (à construire après validation de l'acte II)
-- **III — Le tribunal** : dossiers en orbite, Vinaigrette procureure, le dossier du visiteur est composé à partir de ses actes de l'acte I (a secoué l'arbre, a touché l'étoile, a cassé la lune).
-- **IV — La catastrophe** : le sapin a faim. Traîneau coincé, rennes en grève, l'appât s'éteint.
+## Acte III — le tribunal
+Dossiers en orbite, Vinaigrette procureure. Le visiteur juge trois dossiers, puis est jugé sur ce qu'il a vraiment fait aux actes I et II.
+
+## Acte IV — la catastrophe
+- **Piste** : traîneau gelé, thermomètre de patience du patron, tableau des départs. Trois rennes à remettre debout : Burnout (café), Syndic (un merci), Vertigo (une écharpe).
+- **Colère** : le thermomètre éclate, l'avalanche dégèle le traîneau.
+- **Vol** : le visiteur pilote au-dessus de la forêt de l'acte I et rattrape les cadeaux, passe devant la lune, puis le sapin avale tout.
+- **Indice pour la fin** : le vol 1822, « un merci », jamais décollé.
+
+## Acte suivant
 - **V — La magie** : on ne nourrit pas le sapin de cadeaux mais d'attention. Il se rallume. Message final.

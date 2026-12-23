@@ -98,7 +98,7 @@ export class CourtDirector extends Act {
   }
   private report() {
     const L = [`Dossiers jugés : ${this.judged}. ${this.harsh ? this.kind ? 'Au hasard, donc équitablement.' : 'Tous coupables. Même les petits.' : 'Tous acquittés. Les lutins demandent ton adresse.'}`, 'La balance est restée au milieu. Elle a demandé des congés.']; if (!this.secret) L.push('Un dossier doré pend tout en haut. Tu n’as pas levé les yeux.'); else L.push('Tu as lu le dossier numéro un. Garde-le pour toi.'); if (this.pokes > 3) L.push('Outrage à magistrat, par clics répétés.')
-    this.state = 'end'; this.mix.machines(0.4, 2); this.ui.report({ title: 'Fin du troisième acte', text: `${this.name || 'Inconnu'}, reconnu utile et condamné à sauver Noël. Le traîneau est coincé, les rennes sont à plat, et le quatrième acte est encore à la forge.`, lines: L, next: 'Revenir au sapin', extra: { label: 'Télécharger mon certificat', run: () => download(certificate(this.name, this.list, location.host)) } }); this.ui.set('end'); this.fade.v = 1; C.alarm.value = 0
+    dispatchEvent(new CustomEvent('noel:interlude', { detail: 4 })); this.state = 'end'; this.mix.machines(0.4, 2); this.ui.report({ title: 'Fin du troisième acte', text: `${this.name || 'Inconnu'}, reconnu utile et condamné à sauver Noël. Le traîneau est coincé et les rennes sont à plat.`, lines: L, next: 'Rejoindre la piste', extra: { label: 'Télécharger mon certificat', run: () => download(certificate(this.name, this.list, location.host)) } }); this.ui.set('end'); this.fade.v = 1; C.alarm.value = 0
   }
 
   // ---- Curiosity --------------------------------------------------------------------------

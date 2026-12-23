@@ -36,13 +36,13 @@ export class Post {
     this.final = new THREE.ShaderMaterial({ ...base, defines: q.msaa ? {} : { FXAA: 1 },
       uniforms: {
         t: { value: null }, b: { value: null }, f: { value: null }, res: { value: new THREE.Vector2() }, time: { value: 0 },
-        bloom: { value: 0.2 }, fade: { value: 1 }, flash: { value: 0 }, bars: { value: 0 }, aberration: { value: 0 },
+        bloom: { value: 0.2 }, fade: { value: 1 }, flash: { value: 0 }, tint: { value: new THREE.Vector3(1, 0.86, 0.6) }, bars: { value: 0 }, aberration: { value: 0 },
         light: { value: new THREE.Vector2(0, 1) },
         rect: { value: Array.from({ length: MAX_GLASS }, () => new THREE.Vector4()) },
         prop: { value: Array.from({ length: MAX_GLASS }, () => new THREE.Vector4()) }, // radius, opacity, hover, tint
       },
       fragmentShader: /* glsl */`
-        varying vec2 vUv; uniform sampler2D t, b, f; uniform vec2 res, light; uniform float time, bloom, fade, flash, bars, aberration;
+        varying vec2 vUv; uniform sampler2D t, b, f; uniform vec2 res, light; uniform vec3 tint; uniform float time, bloom, fade, flash, bars, aberration;
         uniform vec4 rect[${MAX_GLASS}]; uniform vec4 prop[${MAX_GLASS}];
         float box(vec2 p, vec2 h, float r){ vec2 q = abs(p) - h + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
         vec3 film(vec3 x){ x *= 0.92; return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
@@ -84,7 +84,7 @@ export class Post {
             float a = smoothstep(1.0, -0.5, sd)*P.y; c = mix(c, g, a);
           }
           c *= 1.0 - 1.05*r2;                                        // vignette
-          c += flash*vec3(1.0, 0.86, 0.6);
+          c += flash*tint;
           c = film(c);
           float l = dot(c, vec3(0.3,0.59,0.11));
           c = mix(c, c*vec3(0.90,0.98,1.14), (1.0-l)*0.55);           // cold shadows

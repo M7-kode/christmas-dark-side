@@ -12,7 +12,7 @@ export function fitFov(fov: number, aspect: number) { return aspect >= 1.25 ? fo
 export class CameraRig {
   mode: 'flight' | 'shot' | 'orbit' | 'room' = 'flight'
   u = 0; goal: Shot = shot([0, 3, 30], [0, 8, 0], 45); speed = 2; calm = false
-  az = 0; h = 7; private azT = 0; private hT = 7; shake = 0; private look = new THREE.Vector3(); private fov = 45; private m = new THREE.Vector2(); mouse = new THREE.Vector2(); private pos = new THREE.Vector3(); private t = 0
+  az = 0; h = 7; private azT = 0; private hT = 7; shake = 0; /** Portrait phones: how far back the visitor stands in a room, 1 = default. */ reach = 1; private look = new THREE.Vector3(); private fov = 45; private m = new THREE.Vector2(); mouse = new THREE.Vector2(); private pos = new THREE.Vector3(); private t = 0
   constructor(private cam: THREE.PerspectiveCamera) { this.flight(0); this.snap() }
 
   /** Trail, then the reveal: u 0..0.68 travels, 0.68..1 stops and looks up, up, up. */
@@ -30,7 +30,7 @@ export class CameraRig {
   /** Standing inside the workshop, turning on the spot: az 0 faces the wrapping machine, h raises the eyes towards the ceiling. */
   private room() {
     this.az = damp(this.az, this.azT, 5, 0.016); this.h = damp(this.h, this.hT, 4, 0.016)
-    const s = Math.sin(this.az), c = Math.cos(this.az), up = smooth(4, 9, this.h), back = this.cam.aspect < 1 ? 9.6 : 7.4
+    const s = Math.sin(this.az), c = Math.cos(this.az), up = smooth(4, 9, this.h), back = this.cam.aspect < 1 ? 9.6 * this.reach : 7.4
     this.goal.pos.set(-s * back, 3.0 + this.h * 0.22 - up * 1.2, c * back); this.goal.look.set(s * 6, this.h * 0.8 + up * 4.2, -c * 6); this.goal.fov = 50
   }
   private limit(az: number, h: number) { const r = this.mode === 'room'; this.azT = clamp(az, r ? -1.32 : -1.3, r ? 1.32 : 1.3); this.hT = clamp(h, r ? 1.4 : 2.2, r ? 9.5 : 26) }

@@ -87,7 +87,7 @@ const MOODS: Record<Mood, Face> = {
 /** Shared facial performance: moods are blended, blinks and saccades are automatic, the mouth follows the voice. */
 export class Performer {
   group = new THREE.Group(); head = new THREE.Group(); eyes: Eye[] = []
-  mood: Mood = 'flat'; mouth = 0; target: THREE.Vector3 | null = null; headFollow = 0.55
+  mood: Mood = 'flat'; mouth = 0; /** Where the gaze starts, when the head hangs from a neck instead of the group. */ protected origin: THREE.Vector3 | null = null; target: THREE.Vector3 | null = null; headFollow = 0.55
   protected f: Face = { ...MOODS.flat }; protected t = Math.random() * 10
   private blink = 0; private next = 2; private look = new THREE.Vector2(); private sac = new THREE.Vector2(); private sacT = 0; private open = 0
   private v = new THREE.Vector3()
@@ -101,7 +101,7 @@ export class Performer {
     this.sacT -= dt; if (this.sacT < 0) { this.sacT = 0.5 + Math.random() * 1.6; const s = 0.07 + this.f.jitter * 0.25; this.sac.set((Math.random() - 0.5) * s, (Math.random() - 0.5) * s * 0.6); if (this.mood === 'shifty') this.sac.x += Math.random() < 0.6 ? 0.5 : 0 }
     let yaw = 0, pitch = 0
     if (this.target && this.mood !== 'sleep') {
-      this.group.updateWorldMatrix(true, false); this.v.copy(this.target); this.group.worldToLocal(this.v).sub(this.head.position)
+      this.group.updateWorldMatrix(true, false); this.v.copy(this.target); this.group.worldToLocal(this.v).sub(this.origin ?? this.head.position)
       yaw = THREE.MathUtils.clamp(Math.atan2(this.v.x, this.v.z), -1.1, 1.1); pitch = THREE.MathUtils.clamp(Math.atan2(this.v.y, Math.hypot(this.v.x, this.v.z)), -0.6, 0.7)
     }
     const hf = this.headFollow, k = 3.2

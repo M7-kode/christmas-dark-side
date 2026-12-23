@@ -4,12 +4,12 @@ import voices from '../story/voices.gen.json'
 export type LineId = keyof typeof dialogues.lines
 const CLIPS = voices as Record<string, { d: number; e: string }>
 const url = (p: string) => `${import.meta.env.BASE_URL}audio/${p}.mp3`
-export type Sfx = 'chime' | 'sparkle' | 'whump' | 'maw' | 'growl' | 'fuse' | 'snap' | 'crash' | 'squeak' | 'whoosh' | 'boing' | 'steps' | 'jingle' | 'chomp' | 'snore' | 'sneeze' | 'toot' | 'sizzle' | 'stamp' | 'pop' | 'valve' | 'burp' | 'gulp' | 'lever' | 'powerdown' | 'hiccup' | 'wrap' | 'honk' | 'bearsqueak' | 'gavel' | 'paper' | 'unwrap' | 'gasp' | 'sting' | 'drawer'
-export type Place = 'forest' | 'workshop' | 'court'
-const BEDS = { workshop: { tune: 'workshop', len: 16 * 4 * 60 / 112, air: 'works', tuneV: 0.85, airV: 0.55 }, court: { tune: 'court', len: 16 * 4 * 60 / 96, air: 'archive', tuneV: 0.7, airV: 0.6 } } as const
+export type Sfx = 'chime' | 'sparkle' | 'whump' | 'maw' | 'growl' | 'fuse' | 'snap' | 'crash' | 'squeak' | 'whoosh' | 'boing' | 'steps' | 'jingle' | 'chomp' | 'snore' | 'sneeze' | 'toot' | 'sizzle' | 'stamp' | 'pop' | 'valve' | 'burp' | 'gulp' | 'lever' | 'powerdown' | 'hiccup' | 'wrap' | 'honk' | 'bearsqueak' | 'gavel' | 'paper' | 'unwrap' | 'gasp' | 'sting' | 'drawer' | 'bray' | 'slurp' | 'steam' | 'glass' | 'avalanche' | 'takeoff' | 'flap' | 'ice'
+export type Place = 'forest' | 'workshop' | 'court' | 'runway' | 'flight'
+const BEDS = { workshop: { tune: 'workshop', len: 16 * 4 * 60 / 112, air: 'works', tuneV: 0.85, airV: 0.55 }, court: { tune: 'court', len: 16 * 4 * 60 / 96, air: 'archive', tuneV: 0.7, airV: 0.6 }, runway: { tune: 'runway', len: 32, air: 'blizzard', tuneV: 0.7, airV: 0.6 }, flight: { tune: 'flight', len: 16 * 4 * 60 / 152, air: 'blizzard', tuneV: 0.95, airV: 0.4 } } as const
 
 /** Loops: heavy, and never as urgent as a voice. */
-const LONG: Record<string, 1> = { music_box: 1, music_full: 1, wind: 1, workshop: 1, works: 1, court: 1, archive: 1 }
+const LONG: Record<string, 1> = { music_box: 1, music_full: 1, wind: 1, workshop: 1, works: 1, court: 1, archive: 1, runway: 1, flight: 1, blizzard: 1 }
 
 /** Reading time when no clip exists. */
 export const readingTime = (text: string) => Math.max(1.2, text.length * 0.062 + 0.5)
