@@ -1,0 +1,776 @@
+{
+  "voices": {
+    "santa": {
+      "name": "Le Père Noël",
+      "color": "#F5C76A"
+    },
+    "pignon": {
+      "name": "Pignon, lutin paniqué",
+      "color": "#8DEBFF"
+    },
+    "vinaigrette": {
+      "name": "Vinaigrette, lutine sarcastique",
+      "color": "#9FD8B4"
+    },
+    "preavis": {
+      "name": "Préavis, lutin démissionnaire",
+      "color": "#C9D3E6"
+    },
+    "ressort": {
+      "name": "Ressort, lutin hyperactif",
+      "color": "#FF9D7A"
+    },
+    "etiquette": {
+      "name": "Étiquette, responsable des erreurs",
+      "color": "#F4B6C8"
+    },
+    "edredon": {
+      "name": "Édredon, lutin en veille",
+      "color": "#A9C1FF"
+    },
+    "ours": {
+      "name": "L’ours, contrôle qualité",
+      "color": "#E8B27A"
+    }
+  },
+  "lines": {
+    "s_ho": {
+      "who": "santa",
+      "text": "Ho. Ho. Ho.",
+      "mood": "tired",
+      "gap": 0.7
+    },
+    "s_visitor": {
+      "who": "santa",
+      "text": "Enfin un visiteur. Je t'attendais.",
+      "mood": "warm",
+      "gap": 0.5
+    },
+    "s_plumber": {
+      "who": "santa",
+      "text": "Enfin... j'attendais un plombier. Mais tu feras l'affaire.",
+      "mood": "flat",
+      "gap": 0.6
+    },
+    "s_problem": {
+      "who": "santa",
+      "text": "Cette année, nous avons un léger problème.",
+      "mood": "warm",
+      "gap": 0.4
+    },
+    "s_tiny": {
+      "who": "santa",
+      "text": "Un tout petit problème.",
+      "mood": "shifty",
+      "gap": 0.15
+    },
+    "p_line4": {
+      "who": "pignon",
+      "text": "Patron ! Patron ! La chaîne quatre emballe les lutins !",
+      "mood": "panic",
+      "gap": 0.9
+    },
+    "s_disaster": {
+      "who": "santa",
+      "text": "Enfin... une catastrophe.",
+      "mood": "tired",
+      "gap": 0.8
+    },
+    "s_enter": {
+      "who": "santa",
+      "text": "Entre. Essuie tes pieds.",
+      "mood": "warm",
+      "gap": 0.3
+    },
+    "s_eyes": {
+      "who": "santa",
+      "text": "Et surtout, ne regarde pas le sapin dans les yeux.",
+      "mood": "dark",
+      "gap": 0.6
+    },
+    "s_explore": {
+      "who": "santa",
+      "text": "Fouille, puisque tu es là. Cinq boules sont habitées. Le loyer est impayé.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "b_carton": {
+      "who": "santa",
+      "text": "Édredon dort dans ce carton depuis mardi. On l'a déjà expédié deux fois.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "b_cadeau": {
+      "who": "santa",
+      "text": "Celui-là, personne ne sait ce qu'il y a dedans. Il a mangé le service qualité.",
+      "mood": "dark",
+      "gap": 0.2
+    },
+    "b_renne": {
+      "who": "santa",
+      "text": "Arrêt maladie. Rhume des foins. En décembre. Au pôle Nord.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "b_neige": {
+      "who": "santa",
+      "text": "Il voulait un bureau près du poêle. J'ai dit : tu es sûr ? Il a dit : oui.",
+      "mood": "tired",
+      "gap": 0.2
+    },
+    "b_train": {
+      "who": "santa",
+      "text": "Ne t'inquiète pas pour lui. Le train a toujours du retard.",
+      "mood": "warm",
+      "gap": 0.2
+    },
+    "s_all": {
+      "who": "santa",
+      "text": "Bon. Tu as tout vu. Légalement, tu es donc témoin. Suis la lumière.",
+      "mood": "dark",
+      "gap": 0.2
+    },
+    "v_hidden": {
+      "who": "vinaigrette",
+      "text": "Je ne me cache pas. Je télétravaille.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "v_hidden2": {
+      "who": "vinaigrette",
+      "text": "Encore toi ? Prends un ticket.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "p_fuse": {
+      "who": "pignon",
+      "text": "Le fusible ! C'est encore le fusible !",
+      "mood": "panic",
+      "gap": 0.3
+    },
+    "s_star": {
+      "who": "santa",
+      "text": "On avait dit : on ne touche pas à l'étoile.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "s_shake": {
+      "who": "santa",
+      "text": "Arrête de le secouer. Il n'a pas mangé.",
+      "mood": "dark",
+      "gap": 0.2
+    },
+    "p_moon": {
+      "who": "pignon",
+      "text": "C'était une lune de location ! On avait laissé une caution !",
+      "mood": "panic",
+      "gap": 0.6
+    },
+    "s_moon": {
+      "who": "santa",
+      "text": "Mettez celle en carton. Personne ne verra la différence.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "s_poke": {
+      "who": "santa",
+      "text": "Oui ? Je suis en pause. Depuis mille huit cent vingt-deux.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "p_poke": {
+      "who": "pignon",
+      "text": "Ne me touchez pas ! Je suis syndiqué !",
+      "mood": "panic",
+      "gap": 0.2
+    },
+    "s_dive": {
+      "who": "santa",
+      "text": "Après toi. Moi, j'ai des genoux.",
+      "mood": "warm",
+      "gap": 0.2
+    },
+    "w_welcome": {
+      "who": "santa",
+      "text": "Bienvenue à l'atelier. Ne touche à rien qui respire.",
+      "mood": "warm",
+      "gap": 0.4
+    },
+    "w_inside": {
+      "who": "santa",
+      "text": "Oui, nous sommes à l'intérieur de l'arbre. C'était provisoire.",
+      "mood": "shifty",
+      "gap": 0.5
+    },
+    "w_busy": {
+      "who": "pignon",
+      "text": "Patron ! Quarante lutins emballés depuis ce matin ! Avec un nœud !",
+      "mood": "panic",
+      "gap": 0.35
+    },
+    "w_knot": {
+      "who": "santa",
+      "text": "Un beau nœud ?",
+      "mood": "flat",
+      "gap": 0.5
+    },
+    "w_knot2": {
+      "who": "pignon",
+      "text": "Un très beau nœud, patron.",
+      "mood": "flat",
+      "gap": 0.6
+    },
+    "w_resign": {
+      "who": "preavis",
+      "text": "Bonjour. Je démissionne.",
+      "mood": "tired",
+      "gap": 0.5
+    },
+    "w_form": {
+      "who": "santa",
+      "text": "Formulaire douze. En trois exemplaires.",
+      "mood": "flat",
+      "gap": 0.4
+    },
+    "w_wrench": {
+      "who": "santa",
+      "text": "Tiens, plombier. Répare tout ce qui fait du bruit.",
+      "mood": "warm",
+      "gap": 0.3
+    },
+    "c_edredon": {
+      "who": "edredon",
+      "text": "C'est déjà Noël ? Réveillez-moi en mars.",
+      "mood": "sleep",
+      "gap": 0.3
+    },
+    "c_ressort": {
+      "who": "ressort",
+      "text": "Encore ! Encore ! Remettez-moi dedans !",
+      "mood": "panic",
+      "gap": 0.3
+    },
+    "c_etiquette": {
+      "who": "etiquette",
+      "text": "Attention ! J'étais classée dans les poneys !",
+      "mood": "panic",
+      "gap": 0.3
+    },
+    "d_hello": {
+      "who": "preavis",
+      "text": "Il me faut trois tampons. J'attends depuis mille neuf cent trois.",
+      "mood": "tired",
+      "gap": 0.2
+    },
+    "d_one": {
+      "who": "preavis",
+      "text": "Refusé. Motif : le demandeur était assis.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "d_two": {
+      "who": "preavis",
+      "text": "Refusé. Motif : le demandeur s'est levé.",
+      "mood": "tired",
+      "gap": 0.2
+    },
+    "d_three": {
+      "who": "preavis",
+      "text": "Accepté ! Ah non. C'est ma promotion.",
+      "mood": "warm",
+      "gap": 0.7
+    },
+    "d_boss": {
+      "who": "santa",
+      "text": "Félicitations, Préavis. Même salaire. Plus de formulaires.",
+      "mood": "warm",
+      "gap": 0.2
+    },
+    "k_hello": {
+      "who": "pignon",
+      "text": "La pression monte ! Tournez la vanne ! N'importe laquelle, il n'y en a qu'une !",
+      "mood": "panic",
+      "gap": 0.2
+    },
+    "k_wrong": {
+      "who": "pignon",
+      "text": "Dans l'autre sens ! Dans l'autre... trop tard !",
+      "mood": "panic",
+      "gap": 0.2
+    },
+    "k_stomach": {
+      "who": "santa",
+      "text": "Ce n'est pas une chaudière. C'est son estomac.",
+      "mood": "dark",
+      "gap": 0.2
+    },
+    "o_friend": {
+      "who": "ours",
+      "text": "Bonjour. Je suis ton ami. C'est contractuel.",
+      "mood": "flat",
+      "gap": 0.4
+    },
+    "o_interns": {
+      "who": "ours",
+      "text": "J'ai testé neuf stagiaires. Il en reste un.",
+      "mood": "dark",
+      "gap": 0.2
+    },
+    "e_labels": {
+      "who": "etiquette",
+      "text": "Un poney pour Paul, et Paul pour le poney. Non... attendez.",
+      "mood": "panic",
+      "gap": 0.2
+    },
+    "r_run": {
+      "who": "ressort",
+      "text": "J'ai bu tout le café du mois de janvier !",
+      "mood": "panic",
+      "gap": 0.2
+    },
+    "b_sleep": {
+      "who": "edredon",
+      "text": "Je suis en réunion.",
+      "mood": "sleep",
+      "gap": 0.2
+    },
+    "v_notes": {
+      "who": "vinaigrette",
+      "text": "Continue. Je prends des notes. Sur toi.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "w_poke": {
+      "who": "santa",
+      "text": "Je supervise. C'est comme travailler, mais avec une tasse.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "l_hic": {
+      "who": "santa",
+      "text": "C'était sa luette. Félicitations.",
+      "mood": "dark",
+      "gap": 0.3
+    },
+    "x_button": {
+      "who": "pignon",
+      "text": "Le levier rouge s'est allumé ! Personne ne sait qui l'a installé !",
+      "mood": "panic",
+      "gap": 0.3
+    },
+    "x_silence": {
+      "who": "pignon",
+      "text": "La chaîne s'est arrêtée. On n'entend plus rien.",
+      "mood": "shifty",
+      "gap": 1.0
+    },
+    "x_kids": {
+      "who": "santa",
+      "text": "Les cadeaux n'ont jamais été pour les enfants.",
+      "mood": "dark",
+      "gap": 0.7
+    },
+    "x_him": {
+      "who": "santa",
+      "text": "Ils étaient pour lui.",
+      "mood": "dark",
+      "gap": 0.9
+    },
+    "x_court": {
+      "who": "vinaigrette",
+      "text": "Toi. Tu es convoqué au tribunal. Ne bouge pas, on t'emballe.",
+      "mood": "flat",
+      "gap": 0.4
+    },
+    "x_label": {
+      "who": "etiquette",
+      "text": "Destinataire : toi. Contenu : toi. Pour une fois, j'ai tout bon !",
+      "mood": "warm",
+      "gap": 0.3
+    },
+    "t_unwrap": {
+      "who": "santa",
+      "text": "Déballez l'accusé.",
+      "mood": "tired",
+      "gap": 0.5
+    },
+    "t_silence": {
+      "who": "santa",
+      "text": "Silence dans la salle.",
+      "mood": "dark",
+      "gap": 0.7
+    },
+    "t_open": {
+      "who": "vinaigrette",
+      "text": "Le tribunal de Noël est ouvert. La sortie, non.",
+      "mood": "flat",
+      "gap": 0.5
+    },
+    "t_base": {
+      "who": "santa",
+      "text": "Ici, on note tout. Depuis toujours. Même les chaussettes.",
+      "mood": "warm",
+      "gap": 0.4
+    },
+    "t_files": {
+      "who": "etiquette",
+      "text": "Huit milliards de dossiers ! Presque tous au bon endroit !",
+      "mood": "panic",
+      "gap": 0.4
+    },
+    "t_lawyer": {
+      "who": "preavis",
+      "text": "Je suis ton avocat. J'ai démissionné deux fois ce matin.",
+      "mood": "tired",
+      "gap": 0.6
+    },
+    "t_warm": {
+      "who": "santa",
+      "text": "Échauffe-toi. Juge-moi trois dossiers. N'importe lesquels.",
+      "mood": "flat",
+      "gap": 0.3
+    },
+    "tq_candy": {
+      "who": "vinaigrette",
+      "text": "Léonie. Six ans. A partagé ses bonbons.",
+      "mood": "flat",
+      "gap": 0.15
+    },
+    "tv_candy": {
+      "who": "santa",
+      "text": "Mérite une médaille. En chocolat. Qu'elle partagera.",
+      "mood": "warm",
+      "gap": 0.3
+    },
+    "tq_choco": {
+      "who": "vinaigrette",
+      "text": "Tom. Huit ans. A mangé le chocolat avant le dîner.",
+      "mood": "flat",
+      "gap": 0.15
+    },
+    "tv_choco": {
+      "who": "santa",
+      "text": "Surveillance renforcée. Postez un lutin dans le placard.",
+      "mood": "flat",
+      "gap": 0.3
+    },
+    "tq_homework": {
+      "who": "vinaigrette",
+      "text": "Inès. Neuf ans. Dit que le chien a mangé ses devoirs. Elle n'a pas de chien.",
+      "mood": "flat",
+      "gap": 0.15
+    },
+    "tv_homework": {
+      "who": "santa",
+      "text": "Affaire classée. Et livrez-lui un chien.",
+      "mood": "warm",
+      "gap": 0.3
+    },
+    "tq_wake": {
+      "who": "vinaigrette",
+      "text": "Hugo. Cinq ans. A réveillé toute la maison à cinq heures.",
+      "mood": "flat",
+      "gap": 0.15
+    },
+    "tv_wake": {
+      "who": "santa",
+      "text": "Crime contre le sommeil. J'y étais. J'ai pleuré.",
+      "mood": "tired",
+      "gap": 0.3
+    },
+    "tq_calendar": {
+      "who": "vinaigrette",
+      "text": "Awa. Sept ans. A fini le calendrier de l'Avent en novembre.",
+      "mood": "flat",
+      "gap": 0.15
+    },
+    "tv_calendar": {
+      "who": "santa",
+      "text": "Récidiviste professionnelle. Engagez-la.",
+      "mood": "flat",
+      "gap": 0.3
+    },
+    "tq_sulk": {
+      "who": "vinaigrette",
+      "text": "Gérard. Cinquante-quatre ans. Dit qu'il ne veut rien, puis boude.",
+      "mood": "flat",
+      "gap": 0.15
+    },
+    "tv_sulk": {
+      "who": "santa",
+      "text": "Perpétuité. Avec des chaussettes.",
+      "mood": "dark",
+      "gap": 0.3
+    },
+    "tq_granny": {
+      "who": "vinaigrette",
+      "text": "Mamie Josette. Quatre-vingt-un ans. Triche aux petits chevaux depuis toujours.",
+      "mood": "flat",
+      "gap": 0.15
+    },
+    "tv_granny": {
+      "who": "santa",
+      "text": "On ne touche pas à Mamie. J'ai encore peur.",
+      "mood": "shifty",
+      "gap": 0.3
+    },
+    "tq_wall": {
+      "who": "vinaigrette",
+      "text": "Kofi. Quatre ans. A écrit sa lettre au feutre. Sur le mur du salon.",
+      "mood": "flat",
+      "gap": 0.15
+    },
+    "tv_wall": {
+      "who": "santa",
+      "text": "Quarante lignes. Enfin quelqu'un qui argumente.",
+      "mood": "flat",
+      "gap": 0.3
+    },
+    "t_soft": {
+      "who": "vinaigrette",
+      "text": "Trop gentil. C'est noté.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "t_hard": {
+      "who": "vinaigrette",
+      "text": "Sévère. J'aime bien.",
+      "mood": "warm",
+      "gap": 0.2
+    },
+    "t_ready": {
+      "who": "santa",
+      "text": "Assez joué. Affaire suivante : toi.",
+      "mood": "dark",
+      "gap": 0.3
+    },
+    "t_name": {
+      "who": "etiquette",
+      "text": "Nom ? Prénom ? Taille du bonnet ?",
+      "mood": "warm",
+      "gap": 0.1
+    },
+    "t_named": {
+      "who": "etiquette",
+      "text": "Voilà ! Recopié sans une seule faute !",
+      "mood": "warm",
+      "gap": 0.4
+    },
+    "t_noname": {
+      "who": "etiquette",
+      "text": "Je mets... Inconnu. C'est joli, Inconnu.",
+      "mood": "shifty",
+      "gap": 0.4
+    },
+    "ta_moon": {
+      "who": "vinaigrette",
+      "text": "A décroché la lune. Littéralement. Et la caution avec.",
+      "mood": "flat",
+      "gap": 0.35
+    },
+    "ta_star": {
+      "who": "vinaigrette",
+      "text": "A touché l'étoile. On avait dit non. Après, mais on l'avait dit.",
+      "mood": "flat",
+      "gap": 0.35
+    },
+    "ta_shake": {
+      "who": "vinaigrette",
+      "text": "A secoué un arbre à jeun. Avec élan.",
+      "mood": "flat",
+      "gap": 0.35
+    },
+    "ta_poke": {
+      "who": "vinaigrette",
+      "text": "A tapoté le Père Noël. Comme un melon.",
+      "mood": "flat",
+      "gap": 0.35
+    },
+    "ta_calm": {
+      "who": "vinaigrette",
+      "text": "Dans la forêt, n'a touché à rien. Personne n'est aussi calme.",
+      "mood": "shifty",
+      "gap": 0.35
+    },
+    "ta_absent": {
+      "who": "vinaigrette",
+      "text": "N'est pas passé par la forêt. Par où, alors ?",
+      "mood": "flat",
+      "gap": 0.35
+    },
+    "tb_hiccup": {
+      "who": "vinaigrette",
+      "text": "A donné le hoquet à un arbre de trente mètres.",
+      "mood": "flat",
+      "gap": 0.35
+    },
+    "tb_parcels": {
+      "who": "vinaigrette",
+      "text": "A éventré des cadeaux. Devant les autres cadeaux.",
+      "mood": "flat",
+      "gap": 0.35
+    },
+    "tb_elves": {
+      "who": "vinaigrette",
+      "text": "A déballé trois lutins. Sans ticket de caisse.",
+      "mood": "flat",
+      "gap": 0.35
+    },
+    "tb_absent": {
+      "who": "vinaigrette",
+      "text": "N'est jamais passé à l'atelier. A donc grillé la file.",
+      "mood": "flat",
+      "gap": 0.35
+    },
+    "tc_night": {
+      "who": "vinaigrette",
+      "text": "Debout en pleine nuit. Un enfant sage dormirait.",
+      "mood": "flat",
+      "gap": 0.35
+    },
+    "tc_day": {
+      "who": "vinaigrette",
+      "text": "Venu en plein jour. Aucun sens du spectacle.",
+      "mood": "flat",
+      "gap": 0.35
+    },
+    "td_soft": {
+      "who": "vinaigrette",
+      "text": "A acquitté tout le monde. Corruption, ou fatigue.",
+      "mood": "flat",
+      "gap": 0.4
+    },
+    "td_hard": {
+      "who": "vinaigrette",
+      "text": "A condamné tout le monde. Même Mamie, si on l'avait laissé faire.",
+      "mood": "warm",
+      "gap": 0.4
+    },
+    "td_mixed": {
+      "who": "vinaigrette",
+      "text": "A jugé au hasard. Comme nous.",
+      "mood": "flat",
+      "gap": 0.4
+    },
+    "t_plead": {
+      "who": "santa",
+      "text": "Que plaide l'accusé ?",
+      "mood": "flat",
+      "gap": 0.1
+    },
+    "tp_guilty": {
+      "who": "santa",
+      "text": "Coupable ? Quelqu'un d'honnête. C'est très louche.",
+      "mood": "shifty",
+      "gap": 0.4
+    },
+    "tp_not": {
+      "who": "santa",
+      "text": "Non coupable. Ils disent tous ça. Même moi.",
+      "mood": "tired",
+      "gap": 0.4
+    },
+    "tp_elf": {
+      "who": "preavis",
+      "text": "Objection ! Je... non. C'est exact. C'était moi.",
+      "mood": "panic",
+      "gap": 0.5
+    },
+    "t_jury": {
+      "who": "ours",
+      "text": "Le jury a délibéré. Le jury a faim.",
+      "mood": "dark",
+      "gap": 0.5
+    },
+    "t_verdict": {
+      "who": "santa",
+      "text": "Ni sage. Ni turbulent.",
+      "mood": "flat",
+      "gap": 1.0
+    },
+    "t_useful": {
+      "who": "santa",
+      "text": "Pire. Utile.",
+      "mood": "dark",
+      "gap": 0.8
+    },
+    "t_sentence": {
+      "who": "santa",
+      "text": "Je te condamne à sauver Noël.",
+      "mood": "warm",
+      "gap": 0.8
+    },
+    "t_alarm": {
+      "who": "pignon",
+      "text": "Patron ! Le traîneau est coincé ! Les rennes sont à plat ! Et le sapin a faim !",
+      "mood": "panic",
+      "gap": 0.25
+    },
+    "t_run": {
+      "who": "santa",
+      "text": "L'audience est levée. Courez.",
+      "mood": "dark",
+      "gap": 0.3
+    },
+    "tk_santa": {
+      "who": "santa",
+      "text": "On ne touche pas au juge. Prends rendez-vous avec le marteau.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "tk_vin": {
+      "who": "vinaigrette",
+      "text": "Tout ce que tu cliques pourra être retenu contre toi.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "tk_law": {
+      "who": "preavis",
+      "text": "Ne dis rien. Moi non plus, je ne dis rien. C'est ma stratégie.",
+      "mood": "tired",
+      "gap": 0.2
+    },
+    "tk_clerk": {
+      "who": "etiquette",
+      "text": "J'ai classé la lettre Z à la lettre... oh non.",
+      "mood": "panic",
+      "gap": 0.2
+    },
+    "tk_bear": {
+      "who": "ours",
+      "text": "Je suis incorruptible. Sauf au miel.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "tk_sleep": {
+      "who": "edredon",
+      "text": "Coupable... encore cinq minutes.",
+      "mood": "sleep",
+      "gap": 0.2
+    },
+    "tk_pignon": {
+      "who": "pignon",
+      "text": "Je suis l'huissier ! Je garde la porte ! Il n'y a pas de porte !",
+      "mood": "panic",
+      "gap": 0.2
+    },
+    "tk_scale": {
+      "who": "vinaigrette",
+      "text": "Elle est faussée. C'est pour ça qu'on l'aime.",
+      "mood": "flat",
+      "gap": 0.2
+    },
+    "ts_one": {
+      "who": "vinaigrette",
+      "text": "Celui-là, c'est le sien. Dossier numéro un.",
+      "mood": "shifty",
+      "gap": 0.4
+    },
+    "ts_two": {
+      "who": "santa",
+      "text": "Le sapin n'a jamais demandé qu'on le remercie. C'est bien le problème.",
+      "mood": "dark",
+      "gap": 0.6
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  // Static site served by a Cloudflare Worker (assets only, no server code, no secret).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "christmas-dark-side",
+  "compatibility_date": "2026-04-01",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}

@@ -1,0 +1,11 @@
+node_modules
+dist
+.voices
+.assets
+.blendpy
+.wrangler
+*.local
+.env
+.env.*
+.dev.vars
+__pycache__
