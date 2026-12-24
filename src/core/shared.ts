@@ -1,5 +1,8 @@
 import * as THREE from 'three'
 
+/** One white texel: everything lit. */
+function fullMask() { const t = new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat); t.needsUpdate = true; return t as THREE.DataTexture }
+
 /** Uniforms shared by reference between every custom shader: change once, everything follows. */
 export const U = {
   time: { value: 0 },
@@ -16,6 +19,12 @@ export const U = {
   maw: { value: 0 },
   /** Eyelids of the tree. */
   eyes: { value: 0 },
+  /** Phase of the synchronised wave, in radians: free-running, or locked to the music in act V. */
+  pulse: { value: 0 },
+  /** Where the garland is lit (front view of the tree) and how much of the garland power those places get. */
+  mask: { value: fullMask() }, lift: { value: 1 },
+  /** 0 = the tree wants to eat you, 1 = the tree is happy. */
+  smile: { value: 0 },
   moon: { value: 1 },
   moonDir: { value: new THREE.Vector3(-0.42, 0.42, -0.8).normalize() },
   fogColor: { value: new THREE.Color('#13213f') },

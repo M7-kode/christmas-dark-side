@@ -4,12 +4,12 @@ import voices from '../story/voices.gen.json'
 export type LineId = keyof typeof dialogues.lines
 const CLIPS = voices as Record<string, { d: number; e: string }>
 const url = (p: string) => `${import.meta.env.BASE_URL}audio/${p}.mp3`
-export type Sfx = 'chime' | 'sparkle' | 'whump' | 'maw' | 'growl' | 'fuse' | 'snap' | 'crash' | 'squeak' | 'whoosh' | 'boing' | 'steps' | 'jingle' | 'chomp' | 'snore' | 'sneeze' | 'toot' | 'sizzle' | 'stamp' | 'pop' | 'valve' | 'burp' | 'gulp' | 'lever' | 'powerdown' | 'hiccup' | 'wrap' | 'honk' | 'bearsqueak' | 'gavel' | 'paper' | 'unwrap' | 'gasp' | 'sting' | 'drawer' | 'bray' | 'slurp' | 'steam' | 'glass' | 'avalanche' | 'takeoff' | 'flap' | 'ice'
-export type Place = 'forest' | 'workshop' | 'court' | 'runway' | 'flight'
-const BEDS = { workshop: { tune: 'workshop', len: 16 * 4 * 60 / 112, air: 'works', tuneV: 0.85, airV: 0.55 }, court: { tune: 'court', len: 16 * 4 * 60 / 96, air: 'archive', tuneV: 0.7, airV: 0.6 }, runway: { tune: 'runway', len: 32, air: 'blizzard', tuneV: 0.7, airV: 0.6 }, flight: { tune: 'flight', len: 16 * 4 * 60 / 152, air: 'blizzard', tuneV: 0.95, airV: 0.4 } } as const
+export type Sfx = 'chime' | 'sparkle' | 'whump' | 'maw' | 'growl' | 'fuse' | 'snap' | 'crash' | 'squeak' | 'whoosh' | 'boing' | 'steps' | 'jingle' | 'chomp' | 'snore' | 'sneeze' | 'toot' | 'sizzle' | 'stamp' | 'pop' | 'valve' | 'burp' | 'gulp' | 'lever' | 'powerdown' | 'hiccup' | 'wrap' | 'honk' | 'bearsqueak' | 'gavel' | 'paper' | 'unwrap' | 'gasp' | 'sting' | 'drawer' | 'bray' | 'slurp' | 'steam' | 'glass' | 'avalanche' | 'takeoff' | 'flap' | 'ice' | 'rumble' | 'ignite'
+export type Place = 'forest' | 'workshop' | 'court' | 'runway' | 'flight' | 'dawn' | 'glory'
+const BEDS = { workshop: { tune: 'workshop', len: 16 * 4 * 60 / 112, air: 'works', tuneV: 0.85, airV: 0.55 }, court: { tune: 'court', len: 16 * 4 * 60 / 96, air: 'archive', tuneV: 0.7, airV: 0.6 }, runway: { tune: 'runway', len: 32, air: 'blizzard', tuneV: 0.7, airV: 0.6 }, flight: { tune: 'flight', len: 16 * 4 * 60 / 152, air: 'blizzard', tuneV: 0.95, airV: 0.4 }, dawn: { tune: 'dawn', len: 24 * 3 * 60 / 76, air: null, tuneV: 0.9, airV: 0 }, glory: { tune: 'glory', len: 24 * 3 * 60 / 100, air: null, tuneV: 1.15, airV: 0 } } as const
 
 /** Loops: heavy, and never as urgent as a voice. */
-const LONG: Record<string, 1> = { music_box: 1, music_full: 1, wind: 1, workshop: 1, works: 1, court: 1, archive: 1, runway: 1, flight: 1, blizzard: 1 }
+const LONG: Record<string, 1> = { music_box: 1, music_full: 1, wind: 1, workshop: 1, works: 1, court: 1, archive: 1, runway: 1, flight: 1, blizzard: 1, dawn: 1, glory: 1 }
 
 /** Reading time when no clip exists. */
 export const readingTime = (text: string) => Math.max(1.2, text.length * 0.062 + 0.5)
@@ -24,7 +24,7 @@ export function envelope(id: string, t: number) {
  * the file is missing, or the user is muted. Order for voices: recorded clip, browser speech, subtitles only.
  */
 export class Mixer {
-  private ctx: AudioContext | null = null; private master!: GainNode; private music!: GainNode; private sfxG!: GainNode; private voice!: GainNode; private full!: GainNode; private soft!: GainNode; private outside!: GainNode; private beds = new Map<Place, { tune: GainNode; air: GainNode }>(); private run = 1; private level = 0.5; private place: Place = 'forest'
+  private ctx: AudioContext | null = null; private master!: GainNode; private music!: GainNode; private sfxG!: GainNode; private voice!: GainNode; private full!: GainNode; private soft!: GainNode; private outside!: GainNode; private beds = new Map<Place, { tune: GainNode; air: GainNode; src?: AudioBufferSourceNode; at?: number }>(); private run = 1; private level = 0.5; private place: Place = 'forest'
   private buf = new Map<string, Promise<AudioBuffer | null>>(); private current: { stop: () => void } | null = null
   muted = false; volume = 0.8; voicesOn = true; failed: string[] = []
   constructor() { try { const s = JSON.parse(localStorage.getItem('noel.audio') ?? '{}'); this.volume = s.volume ?? 0.8; this.voicesOn = s.voicesOn ?? true } catch { /* private mode */ } }
@@ -63,15 +63,19 @@ export class Mixer {
   /** Crossfades score and ambience between places. Loops are only fetched when first needed. */
   setPlace(p: Place) { this.place = p; this.run = 1; this.applyPlace() }
   private applyPlace() {
-    if (!this.ctx) return; const t = this.ctx.currentTime, p = this.place, out = p === 'forest'; this.outside.gain.setTargetAtTime(out ? 1 : 0, t, 0.7); this.windG?.gain.setTargetAtTime(out ? 0.35 : 0.04, t, 0.7); if (out) void this.startLoops()
-    if (p !== 'forest' && !this.beds.has(p)) { const b = { tune: this.bus(0, this.music), air: this.bus(0, this.sfxG) }; this.beds.set(p, b); void this.loop(BEDS[p].tune, BEDS[p].len, b.tune); void this.loop(BEDS[p].air, 12, b.air) }
+    if (!this.ctx) return; const t = this.ctx.currentTime, p = this.place, out = p === 'forest'; this.outside.gain.setTargetAtTime(out ? 1 : 0, t, 0.7); this.windG?.gain.setTargetAtTime(out ? 0.35 : p === 'dawn' ? 0.22 : 0.04, t, 0.7); if (out) void this.startLoops()
+    if (p !== 'forest' && !this.beds.has(p)) { const b: { tune: GainNode; air: GainNode; src?: AudioBufferSourceNode; at?: number } = { tune: this.bus(0, this.music), air: this.bus(0, this.sfxG) }; this.beds.set(p, b); void this.loop(BEDS[p].tune, BEDS[p].len, b.tune, b); const air = BEDS[p].air; if (air) void this.loop(air, 12, b.air) }
     this.applyBeds(0.7)
   }
   private applyBeds(tc: number) { if (!this.ctx) return; const t = this.ctx.currentTime; for (const [k, b] of this.beds) if (k !== 'forest') { const v = k === this.place ? this.run : 0; b.tune.gain.setTargetAtTime(BEDS[k].tuneV * v, t, tc); b.air.gain.setTargetAtTime(BEDS[k].airV * v, t, tc) } }
   /** Tune and ambience of the current place, 0 = everything has stopped. */
   machines(v: number, sec = 1) { this.run = v; this.applyBeds(sec / 3) }
   private windG: GainNode | null = null
-  private async loop(name: string, len: number, out: AudioNode) { const b = await this.load(name); if (!b || !this.ctx) return; const s = this.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = 0.5; s.loopEnd = 0.5 + len; s.connect(out); s.start(0, 0.5) }
+  /** Same place, from the first bar. */
+  fromTop(p: Place) { const b = this.beds.get(p); if (b) { try { b.src?.stop() } catch { /* not started */ } b.tune.disconnect(); b.air.disconnect(); this.beds.delete(p) } this.setPlace(p) }
+  /** Seconds since the score of this place began, or null when nothing is playing. */
+  clock(p: Place) { const b = this.beds.get(p); return this.ctx?.state === 'running' && b?.at !== undefined ? this.ctx.currentTime - b.at : null }
+  private async loop(name: string, len: number, out: AudioNode, bed?: { src?: AudioBufferSourceNode; at?: number }) { const b = await this.load(name); if (!b || !this.ctx) return; const s = this.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = 0.5; s.loopEnd = 0.5 + len; s.connect(out); s.start(0, 0.5); if (bed) { bed.src = s; bed.at = this.ctx.currentTime } }
   musicLevel(v: number, sec = 1) { this.level = v; if (this.ctx) this.music.gain.setTargetAtTime(v, this.ctx.currentTime, sec / 3) }
   play(n: Sfx, o: { gain?: number; rate?: number; pan?: number } = {}) {
     if (!this.ctx) return; void this.load(n).then(b => { if (!b || !this.ctx) return; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), p = this.ctx.createStereoPanner(); s.buffer = b; s.playbackRate.value = o.rate ?? 1; g.gain.value = o.gain ?? 1; p.pan.value = o.pan ?? 0; s.connect(g).connect(p).connect(this.sfxG); s.start() })

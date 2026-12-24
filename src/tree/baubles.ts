@@ -39,18 +39,18 @@ export function makeWorlds() {
 
 /** Ordinary glass balls: still ring, swing and glitter when touched. */
 export function makeBaubles(count = 96) {
-  const R = rng(2), geo = new THREE.SphereGeometry(1, 22, 16), mat = std({ color: '#ffffff', metalness: 0.92, roughness: 0.13, envMapIntensity: 2.1 }, { rim: 0.8 }), pts: { p: THREE.Vector3; r: number; c: THREE.Color; push: number }[] = []
+  const R = rng(2), geo = new THREE.SphereGeometry(1, 22, 16), mat = std({ color: '#ffffff', metalness: 0.92, roughness: 0.13, envMapIntensity: 2.1 }, { rim: 0.8 }), pts: { p: THREE.Vector3; /** Where it really is, adrift or not. */ at: THREE.Vector3; r: number; c: THREE.Color; push: number }[] = []
   const cols = ['#b01024', '#b01024', '#e0a63c', '#e0a63c', '#0f5a3c', '#c8d6ea', '#274f9c'].map(c => new THREE.Color(c)), keep = [...EYES.map(e => ({ p: surface(e.t, e.a), r: e.r * 1.7 })), ...GLOBES.map(([y, a]) => ({ p: surface(tAtY(y), a, 1.1), r: 2.1 }))]
   let guard = 0; while (pts.length < count && guard++ < 2000) {
     const t = 0.05 + 0.75 * (1 - Math.sqrt(1 - R() * 0.96)), a = (R() - 0.5) * 4.4, r = 0.17 + R() * 0.2, p = surface(t, a, 1.02); p.y -= 0.45 + r
     if (keep.some(k => k.p.distanceTo(p) < k.r) || (Math.abs(p.x) < MAW.half + 0.6 && p.y < MAW.top + 0.4 && p.z > 0) || p.y < 1.1 || pts.some(q => q.p.distanceTo(p) < q.r + r + 0.5)) continue
-    pts.push({ p, r, c: cols[Math.floor(R() * cols.length)], push: 0 })
+    pts.push({ p, at: p.clone(), r, c: cols[Math.floor(R() * cols.length)], push: 0 })
   }
   const m = new THREE.InstancedMesh(geo, mat, pts.length), capM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.28, 0.26, 10), std({ color: '#d9a441', metalness: 0.95, roughness: 0.3, envMapIntensity: 2 }), pts.length), M = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), s = new THREE.Vector3(), o = new THREE.Vector3()
   pts.forEach((b, i) => m.setColorAt(i, b.c)); m.frustumCulled = capM.frustumCulled = false
-  const g = new THREE.Group(); g.add(m, capM); let hot = -1; const hc = new THREE.Color()
-  return { group: g, pts, setHot(i: number) { if (i === hot) return; if (hot >= 0) m.setColorAt(hot, pts[hot].c); hot = i; if (i >= 0) m.setColorAt(i, hc.copy(pts[i].c).multiplyScalar(2.4).addScalar(0.12)); m.instanceColor!.needsUpdate = true },
-    update(t: number, dt: number) { pts.forEach((b, i) => { b.push *= Math.exp(-dt * 1.7); const w = Math.sin(t * 1.1 + i) * 0.035 + Math.sin(t * 7.5) * b.push * 0.7 + Math.sin(t * 19 + i) * 0.22 * U.shake.value; q.setFromEuler(e.set(w * 0.6, 0, w)); o.set(0, -(b.r + 0.35), 0).applyQuaternion(q); o.add(b.p); o.y += b.r + 0.35; m.setMatrixAt(i, M.compose(o, q, s.setScalar(b.r))); o.y += b.r * 1.03; capM.setMatrixAt(i, M.compose(o, q, s)) }); m.instanceMatrix.needsUpdate = capM.instanceMatrix.needsUpdate = true } }
+  const g = new THREE.Group(); g.add(m, capM); let hot = -1; const hc = new THREE.Color(), drift = { lift: 0, spin: 0 }
+  return { group: g, pts, /** Weightlessness: how far they float from the tree, and how far around it they have gone. */ drift, setHot(i: number) { if (i === hot) return; if (hot >= 0) m.setColorAt(hot, pts[hot].c); hot = i; if (i >= 0) m.setColorAt(i, hc.copy(pts[i].c).multiplyScalar(2.4).addScalar(0.12)); m.instanceColor!.needsUpdate = true },
+    update(t: number, dt: number) { pts.forEach((b, i) => { b.push *= Math.exp(-dt * 1.7); const w = Math.sin(t * 1.1 + i) * 0.035 + Math.sin(t * 7.5) * b.push * 0.7 + Math.sin(t * 19 + i) * 0.22 * U.shake.value; q.setFromEuler(e.set(w * 0.6, 0, w)); o.set(0, -(b.r + 0.35), 0).applyQuaternion(q); o.add(b.p); o.y += b.r + 0.35; if (drift.lift > 0) { const k = drift.lift, a = Math.atan2(b.p.x, b.p.z) + k * (drift.spin + Math.sin(t * 0.31 + i * 1.7) * 0.16), R = Math.hypot(b.p.x, b.p.z) + k * (1.5 + (i % 5) * 0.55 + Math.sin(t * 0.5 + i) * 0.4), y = o.y + k * Math.sin(t * 0.6 + i * 2.3) * 0.75; o.set(o.x - b.p.x + Math.sin(a) * R, y, o.z - b.p.z + Math.cos(a) * R) } b.at.copy(o); m.setMatrixAt(i, M.compose(o, q, s.setScalar(b.r))); o.y += b.r * 1.03; capM.setMatrixAt(i, M.compose(o, q, s)) }); m.instanceMatrix.needsUpdate = capM.instanceMatrix.needsUpdate = true } }
 }
 
 /** One particle pool for every burst: glitter, dislodged snow, sparks. */

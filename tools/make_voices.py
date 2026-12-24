@@ -18,7 +18,8 @@ SR, FPS = 44100, 30
 # Models under CC-BY only (siwis: CC-BY 4.0, upmc: CC-BY-SA 4.0). See CREDITS.md
 CAST = {"santa": ("upmc", 1, 1.0, 0.80, 2.0), "pignon": ("siwis", None, 1.12, 1.34, 0.5), "vinaigrette": ("upmc", 0, 1.08, 1.06, 0.8),
         "preavis": ("upmc", 1, 1.28, 1.04, 0.9), "ressort": ("siwis", None, 0.92, 1.58, 0.4), "etiquette": ("upmc", 0, 0.98, 1.26, 0.5), "edredon": ("siwis", None, 1.45, 1.02, 1.0), "ours": ("upmc", 1, 1.12, 0.62, 2.4),
-        "burnout": ("siwis", None, 1.3, 0.74, 1.8), "syndic": ("upmc", 1, 1.05, 0.92, 1.3), "vertigo": ("siwis", None, 1.0, 1.2, 0.6)}
+        "burnout": ("siwis", None, 1.3, 0.74, 1.8), "syndic": ("upmc", 1, 1.05, 0.92, 1.3), "vertigo": ("siwis", None, 1.0, 1.2, 0.6),
+        "sapin": ("upmc", 1, 1.5, 0.5, 3.2)}
 KEY = os.environ.get("ELEVENLABS_API_KEY")
 models = {}
 

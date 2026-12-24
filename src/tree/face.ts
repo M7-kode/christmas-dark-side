@@ -11,15 +11,15 @@ export function makeFace() {
     const p = surface(e.t, e.a, 0.9), out = p.clone().sub(spine.getPoint(e.t)).setY(0).normalize()
     const geo = new THREE.SphereGeometry(e.r, 40, 28); geo.scale(1.12, 1, 0.55)
     const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({
-      uniforms: { ...baseUniforms(), uOpen: U.eyes, uLook: look, uSlit: slit, uR: { value: e.r }, uSide: { value: i ? 1 : -1 } },
+      uniforms: { ...baseUniforms(), uOpen: U.eyes, uSmile: U.smile, uLook: look, uSlit: slit, uR: { value: e.r }, uSide: { value: i ? 1 : -1 } },
       vertexShader: 'varying vec3 vP, vN, vW; void main(){ vP = position; vN = normalize(normalMatrix*normal); vW = (modelMatrix*vec4(position,1.0)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vW,1.0); }',
-      fragmentShader: /* glsl */`varying vec3 vP, vN, vW; ${HEAD} uniform float uOpen, uSlit, uR, uSide; uniform vec2 uLook;
+      fragmentShader: /* glsl */`varying vec3 vP, vN, vW; ${HEAD} uniform float uOpen, uSmile, uSlit, uR, uSide; uniform vec2 uLook;
         float h(float n){ return fract(sin(n)*43758.5453); }
         void main(){
           vec2 p = vP.xy/uR; if (vP.z < 0.0) discard;
-          float x = p.x/1.12, tilt = p.y - x*uSide*0.20;
+          float x = p.x/1.12, tilt = p.y - x*uSide*0.20*(1.0-uSmile);
           float lid = (0.80*sqrt(max(1.0-x*x, 0.0)))*uOpen;           // almond, slanted inwards: not friendly
-          float upper = lid*0.80 - tilt, lower = tilt + lid*0.95;
+          float upper = lid*0.80 - tilt, lower = tilt + lid*mix(0.95, -0.10, uSmile);
           if (min(upper, lower) < 0.0) discard;
           vec2 q = p - uLook*0.34; float r = length(q), a = atan(q.y, q.x);
           float fib = 0.55 + 0.45*sin(a*46.0 + sin(r*22.0)*1.4 + h(floor(a*9.0))*3.0);

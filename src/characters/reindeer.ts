@@ -74,3 +74,8 @@ export class Reindeer extends Performer {
     this.jaw.rotation.x = open * 0.42 + Math.max(0, f.smile) * 0.05 + Math.max(0, -f.smile) * 0.1 * f.jitter; this.cavity.scale.set(0.95, 0.12 + open * 0.75, 0.8); this.tail.rotation.x = Math.sin(t * 2.2) * 0.12 + (this.mood === 'wired' || this.mood === 'warm' ? Math.sin(t * 21) * 0.35 : 0)
   }
 }
+
+/** Three reindeer for the whole tale: acts IV and V share them instead of sculpting twins. */
+const HERD = new Map<keyof typeof DEER, Reindeer>()
+export function herd(k: keyof typeof DEER, q: { sculpt: number; fur: number }) { let d = HERD.get(k); if (!d) HERD.set(k, d = new Reindeer(DEER[k], q.sculpt * 0.85, q.fur)); return d }
+export const grazing = () => HERD.size > 0

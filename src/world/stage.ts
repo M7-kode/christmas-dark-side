@@ -65,7 +65,7 @@ export class Stage {
     const k = this.key = new THREE.SpotLight('#ffcf9a', 60, 26, 0.52, 0.8, 1.6); k.position.set(2.6, 6.6, 21); k.target.position.set(-3.6, 1.9, 13); s.add(k, k.target)
   }
   private collect() {
-    this.worlds.forEach((w, i) => this.spots.push({ id: `world${i}`, p: w.center, r: GLOBE_R })); this.baubles.pts.forEach((b, i) => this.spots.push({ id: `ball${i}`, p: b.p, r: b.r * 1.35 }))
+    this.worlds.forEach((w, i) => this.spots.push({ id: `world${i}`, p: w.center, r: GLOBE_R })); this.baubles.pts.forEach((b, i) => this.spots.push({ id: `ball${i}`, p: b.at, r: b.r * 1.35 }))
     EYES.forEach((e, i) => this.spots.push({ id: `eye${i}`, p: surface(e.t, e.a, 0.95), r: e.r * 0.95 })); const P = this.santa.group.position
     this.spots.push({ id: 'santa', p: P.clone().setY(P.y + 1.4), r: 1.5 }, { id: 'santa', p: P.clone().add(new THREE.Vector3(0.1, 3, 0.3)), r: 0.8 }, { id: 'maw', p: new THREE.Vector3(0, 2.5, 7.4), r: 2.3 }, { id: 'elf', p: this.hidden.p.clone().add(new THREE.Vector3(0, 1.0, 0)), r: 0.8 }, { id: 'star', p: new THREE.Vector3(), r: 1.5 }, { id: 'moon', p: this.moon.group.position, r: 8 }, { id: 'pignon', p: new THREE.Vector3(), r: 0.7 })
   }
@@ -82,7 +82,7 @@ export class Stage {
   dropSnow(n: number) { const c = new THREE.Color(0.62, 0.74, 0.98); for (let i = 0; i < n; i++) this.bursts.emit(surface(0.05 + Math.random() * 0.7, (Math.random() - 0.5) * 3, 1), 2, c, { speed: 0.5, grav: 6, size: 0.2, spread: 0.7, life: 2.2 }) }
   peek(v: boolean) { this.peekT = v ? 4.5 : 0 }
   /** Back to the first frame, so "again" really is again. */
-  reset() { U.glow.value = 0.6; U.sync.value = 0; U.maw.value = 0; U.eyes.value = 0; U.moon.value = this.moon.card.visible ? 0.62 : 1; this.pignon.group.visible = false; this.santa.mood = 'tired'; this.santa.gesture = 0; this.santa.target = this.eyeTarget }
+  reset() { U.glow.value = 0.6; U.smile.value = 0; U.lift.value = 1; this.baubles.drift.lift = 0; U.sync.value = 0; U.maw.value = 0; U.eyes.value = 0; U.moon.value = this.moon.card.visible ? 0.62 : 1; this.pignon.group.visible = false; this.santa.mood = 'tired'; this.santa.gesture = 0; this.santa.target = this.eyeTarget }
   /** Places everyone where the film would have left them. */
   settle() { const P = this.santa.group.position, p = this.pignon; p.group.visible = true; p.group.position.set(P.x + 2.45, groundY(P.x + 2.45, P.z + 1), P.z + 1); p.group.rotation.y = -0.5; p.run = 0; p.target = this.eyeTarget; U.glow.value = 0.42 }
 

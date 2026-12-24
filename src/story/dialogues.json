@@ -43,6 +43,10 @@
     "vertigo": {
       "name": "Vertigo, renne qui a le vertige",
       "color": "#B9E3F2"
+    },
+    "sapin": {
+      "name": "Le sapin",
+      "color": "#8FE0A8"
     }
   },
   "lines": {
@@ -1079,6 +1083,144 @@
       "mood": "shifty",
       "gap": 0.6,
       "say": "Vol dix-huit cent vingt-deux. Un merci. Jamais décollé."
+    },
+    "ma_1": {
+      "who": "pignon",
+      "text": "On est vivants ? Quelqu'un peut vérifier ?",
+      "mood": "panic",
+      "gap": 0.4
+    },
+    "ma_2": {
+      "who": "santa",
+      "text": "Il nous a recrachés. Même lui ne veut pas de nous.",
+      "mood": "flat",
+      "gap": 0.5
+    },
+    "ma_3": {
+      "who": "vinaigrette",
+      "text": "Et il s'est éteint. Ce n'est pas le fusible. Il boude.",
+      "mood": "flat",
+      "gap": 0.5
+    },
+    "ma_4": {
+      "who": "syndic",
+      "text": "Il brille depuis mille huit cent vingt-deux. Quelqu'un lui a déjà dit merci ?",
+      "mood": "flat",
+      "gap": 0.7
+    },
+    "ma_5": {
+      "who": "santa",
+      "text": "C'est un arbre.",
+      "mood": "flat",
+      "gap": 0.6
+    },
+    "ma_6": {
+      "who": "vinaigrette",
+      "text": "Un arbre qui a faim. Pas de cadeaux. D'attention.",
+      "mood": "warm",
+      "gap": 0.6
+    },
+    "ma_7": {
+      "who": "santa",
+      "text": "Toi. Passe-lui la main sur les branches. Doucement. Il mord.",
+      "mood": "tired",
+      "gap": 0.4
+    },
+    "mb_1": {
+      "who": "pignon",
+      "text": "Ça marche ! Que personne ne respire !",
+      "mood": "panic",
+      "gap": 0.4
+    },
+    "mb_2": {
+      "who": "burnout",
+      "text": "Les boules flottent. Je n'ai bu que quatre litres.",
+      "mood": "tired",
+      "gap": 0.4
+    },
+    "mb_3": {
+      "who": "santa",
+      "text": "Mes cadeaux ! Il les rend. Presque propres.",
+      "mood": "warm",
+      "gap": 0.4
+    },
+    "mb_4": {
+      "who": "vinaigrette",
+      "text": "Il manque l'étoile. Dis-lui quelque chose de gentil.",
+      "mood": "warm",
+      "gap": 0.4
+    },
+    "mc_1": {
+      "who": "vinaigrette",
+      "text": "Des excuses ? Il est vexé, pas idiot.",
+      "mood": "flat",
+      "gap": 0.3
+    },
+    "mc_2": {
+      "who": "vertigo",
+      "text": "Ne lui donnez pas d'idées !",
+      "mood": "panic",
+      "gap": 0.3
+    },
+    "mc_3": {
+      "who": "sapin",
+      "text": "De rien.",
+      "mood": "warm",
+      "gap": 0.8
+    },
+    "mc_4": {
+      "who": "santa",
+      "text": "Il parle ?",
+      "mood": "panic",
+      "gap": 0.5
+    },
+    "mc_5": {
+      "who": "vinaigrette",
+      "text": "Depuis toujours. Personne n'écoutait.",
+      "mood": "warm",
+      "gap": 0.8
+    },
+    "md_1": {
+      "who": "vertigo",
+      "text": "Je vole ! Et je regarde en bas !",
+      "mood": "warm",
+      "gap": 0.4
+    },
+    "mf_1": {
+      "who": "santa",
+      "text": "Bon... Malgré toutes ces catastrophes, Noël reste Noël.",
+      "mood": "tired",
+      "gap": 0.7
+    },
+    "mf_2": {
+      "who": "santa",
+      "text": "Joyeux Noël, et surtout... reste sage.",
+      "mood": "warm",
+      "gap": 0.9
+    },
+    "mf_3": {
+      "who": "santa",
+      "text": "Je surveille.",
+      "mood": "dark",
+      "gap": 0.9
+    },
+    "mp_1": {
+      "who": "santa",
+      "text": "Ne me remercie pas. Enfin, si. Un peu.",
+      "mood": "warm",
+      "gap": 0.3
+    },
+    "mx_1": {
+      "who": "ours",
+      "text": "Onze notes justes. Tu es engagé comme sapin.",
+      "mood": "shifty",
+      "gap": 0.4
+    },
+    "me_1": {
+      "who": "edredon",
+      "text": "C'est fini ? Réveillez-moi à Pâques.",
+      "mood": "sleep",
+      "gap": 0.4
     }
   }
 }

@@ -70,3 +70,9 @@ button { font:inherit; color:inherit; background:none; border:0; cursor:pointer 
 @media (max-aspect-ratio:1/1) { .aside .found { visibility:hidden } }
 /* Three choices take two rows on a narrow phone. */
 @media (max-width:640px) { .sub:has(~ .choice.on button:nth-child(3):not([hidden])) { bottom:calc(13vh + 146px + env(safe-area-inset-bottom)) } }
+
+.banner { position:absolute; left:50%; top:calc(11vh + env(safe-area-inset-top)); transform:translateX(-50%); width:92vw; text-align:center; font:600 clamp(54px,9vw,138px)/.9 var(--title); letter-spacing:-.015em; text-shadow:0 2px 30px #000a,0 0 90px #000; text-wrap:balance; transition-duration:1.4s }
+/* The last page is written on the scene itself. */
+.live .end { background:linear-gradient(90deg,#090b12f2 0,#090b12d9 34%,#090b1200 72%); transition-duration:1.6s }
+@media (max-aspect-ratio:4/5) { .live .end { align-content:end; padding-bottom:calc(28px + env(safe-area-inset-bottom)); background:linear-gradient(0deg,#090b12fa 0,#090b12ea 48%,#090b1200 82%) } .live .end h2 { font-size:clamp(44px,13vw,80px) } .live .end p { margin-top:14px } .live .end ul { margin:14px 0 20px } }
+.sub:has(~ .invite.on) { bottom:calc(11vh + 96px + env(safe-area-inset-bottom)) }

@@ -53,5 +53,9 @@ Dossiers en orbite, Vinaigrette procureure. Le visiteur juge trois dossiers, pui
 - **Vol** : le visiteur pilote au-dessus de la forêt de l'acte I et rattrape les cadeaux, passe devant la lune, puis le sapin avale tout.
 - **Indice pour la fin** : le vol 1822, « un merci », jamais décollé.
 
-## Acte suivant
-- **V — La magie** : on ne nourrit pas le sapin de cadeaux mais d'attention. Il se rallume. Message final.
+## Acte V — la magie
+- **Recrachés** : le sapin rend tout le monde, puis s'éteint. Il ne veut pas de cadeaux, il veut de l'attention.
+- **Rallumer** : la main du visiteur peint la lumière sur les branches (`veil.ts`). 46 % : les boules flottent. 68 % : les cadeaux ressortent. Au clavier : quatre étages.
+- **Le mot** : pardon, mange ou merci. Le sapin parle une seule fois : « De rien. »
+- **Final** : la valse de l'acte I revient en ré majeur, une vague de lumière par mesure, calée sur l'horloge audio.
+- **Ce qui reste** : message au prénom du visiteur, carte souvenir dessinée sur place, « Vive le vent » caché dans les boules (onze touches).

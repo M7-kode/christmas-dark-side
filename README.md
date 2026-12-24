@@ -2,7 +2,7 @@
 
 Créé par **Malick K7**.
 
-Conte de Noël interactif en 3D temps réel. **Actes I à IV jouables**, acte V storyboardé dans [docs/DIRECTION.md](docs/DIRECTION.md).
+Conte de Noël interactif en 3D temps réel. **Les cinq actes sont jouables**, direction artistique dans [docs/DIRECTION.md](docs/DIRECTION.md).
 
 ```bash
 npm install
@@ -24,6 +24,7 @@ npm run build      # site statique dans dist/ (Vercel, Netlify, GitHub Pages…)
 | `src/workshop/` | Acte II : estomac, chaîne quatre, Emballeuse, postes à réparer, mise en scène |
 | `src/court/` | Acte III : tribunal, dossiers volants, procès du visiteur, certificat |
 | `src/disaster/` | Acte IV : piste, traîneau, trois rennes, explosion, vol au-dessus de la forêt |
+| `src/magic/` | Acte V : le sapin qu'on rallume à la main, le mot qui manquait, le final, la carte souvenir |
 | `src/audio/mixer.ts` | Musique en couches, bruitages, voix et solutions de repli |
 | `tools/` | Générateurs : assets, voix, musique |
 
@@ -37,9 +38,10 @@ Repli automatique : MP3, puis voix du navigateur, puis sous-titres seuls.
 Avec `npx vite --port 5199` lancé : `node tests/play.mjs <dossier>` joue l'acte I avec de vrais clics (`PART=1` ou `2` pour une moitié, `NEXT=1` pour enchaîner),
 `node tests/play2.mjs <dossier> film|play|play-b|end` joue l'acte II, `node tests/perf2.mjs` en mesure la fluidité,
 `node tests/play3.mjs <dossier> film|judge|trial|secret|next` joue l'acte III, `node tests/play4.mjs <dossier> film|skip|deer|vertigo|boom|flight [l] [h] [m] [r]` l'acte IV (`m` = téléphone, `r` = mouvements réduits),
+`node tests/play5.mjs <dossier> film|light|keys|finale|after [l] [h] [m] [r]` joue l'acte V,
 `node tests/phone.mjs <acte>` mesure un téléphone modeste et `node tests/rescue.mjs` vérifie la reprise après un plantage,
 `node tests/shots.mjs <dossier>` photographie les plans, `node tests/perf.mjs` mesure les images par seconde.
 Forcer une qualité : `?qualite=legere|moyenne|haute`.
 
 ## Aller droit à l'atelier
-Ajoute `?acte=2`, `3` ou `4` à l'adresse. Sans cela, l'entrée directe apparaît au seuil une fois l'atelier atteint.
+Ajoute `?acte=2`, `3`, `4` ou `5` à l'adresse. Sans cela, l'entrée directe apparaît au seuil une fois l'atelier atteint.

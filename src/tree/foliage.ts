@@ -95,8 +95,8 @@ export function makeFoliage(q: Quality, bulbs: Bulb[]) {
         float sway = sin(uTime*(0.9+iData.x*0.7) + iData.x*40.0)*0.03*(0.6+uWind) + sin(uTime*21.0 + iData.x*60.0)*0.16*uShake + uGust*0.03;
         float lift = -iData.y*uMaw*1.45; p = rotX(p, sway*tipz + lift); n = rotX(n, sway + lift);
         vec4 w = modelMatrix*instanceMatrix*vec4(p, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix)*mat3(instanceMatrix)*n);
-        float wave = 0.5 + 0.5*sin(uTime*2.6 - w.y*0.55 + 1.0), own = 0.62 + 0.38*sin(uTime*1.7 + iLit.w*6.283);
-        vLit = iLit.rgb*uGlow*mix(own, 0.25+1.5*wave*wave, uSync);
+        float wave = 0.5 + 0.5*sin(uPulse - w.y*0.55 + 1.0), own = 0.62 + 0.38*sin(uTime*1.7 + iLit.w*6.283);
+        vLit = iLit.rgb*uGlow*lit(w.xyz)*mix(own, 0.25+1.5*wave*wave, uSync);
         vTip = aTip; vSnow = aSnow*step(0.35, iData.x); vOcc = iData.z; vMaw = iData.y;
         gl_Position = projectionMatrix*viewMatrix*w;
       }`,

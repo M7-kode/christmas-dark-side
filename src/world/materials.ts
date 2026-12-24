@@ -58,10 +58,11 @@ export const std = (p: THREE.MeshStandardMaterialParameters, o?: DressOptions) =
 /** Common uniform block for hand-written shaders. */
 export const baseUniforms = () => ({
   uTime: U.time, uWind: U.wind, uGust: U.gust, uShake: U.shake, uGlow: U.glow, uSync: U.sync, uMaw: U.maw,
-  uMoonK: U.moon, uMoonDir: U.moonDir, uFogC: U.fogColor, uFogD: U.fogDensity,
+  uPulse: U.pulse, uMask: U.mask, uLift: U.lift, uMoonK: U.moon, uMoonDir: U.moonDir, uFogC: U.fogColor, uFogD: U.fogDensity,
 })
 export const HEAD = /* glsl */`
-  uniform float uTime, uWind, uGust, uShake, uGlow, uSync, uMaw, uMoonK, uFogD; uniform vec3 uMoonDir, uFogC;
+  uniform float uTime, uWind, uGust, uShake, uGlow, uSync, uPulse, uLift, uMaw, uMoonK, uFogD; uniform vec3 uMoonDir, uFogC; uniform sampler2D uMask;
+  float lit(vec3 w){ return texture2D(uMask, vec2(w.x/26.0+0.5, w.y/30.0)).r*uLift; }
   ${FOG_GLSL}`
 
 /** Additive soft light card: lantern halos, god rays, dust. */

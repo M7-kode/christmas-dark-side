@@ -12,8 +12,19 @@ import { itemPose, U_END, U_IN, U_OUT } from '../src/workshop/line'
 import { HOLE, station, wallR } from '../src/workshop/room'
 
 import { CATCH, LEGS, REACH, slots } from '../src/disaster/flight'
+import { STOREYS, touchTree, TUNE, Veil } from '../src/magic/veil'
 import { rampY, snowY } from '../src/disaster/runway'
 
+describe('veil', () => {
+  const sweep = (v: Veil, r: number) => { for (let y = 1; y < 27; y += r * 0.9) for (let x = -11; x <= 11; x += r * 0.4) v.brush(x, y, r) }
+  it('starts dark, and only counts the tree', () => { const v = new Veil(); expect(v.progress).toBe(0); expect(v.brush(-12.5, 28, 1)).toBeGreaterThan(0); expect(v.progress).toBe(0) })
+  it('can be finished by a hand or by four storeys of keyboard', () => {
+    const v = new Veil(); sweep(v, 2.4); expect(v.progress).toBeGreaterThan(0.86)
+    const k = new Veil(); STOREYS.forEach((y, i) => { for (let x = -1; x <= 1; x += 0.02) for (const dy of [-1.7, 1.7]) k.brush(x * (11 - i * 2.2), y + dy, 3.1) }); expect(k.progress).toBeGreaterThan(0.86) })
+  it('never loses light, and spreads to the end', () => { const v = new Veil(); v.brush(0, 12, 3); const a = v.progress; v.brush(0, 12, 3, 0.2); expect(v.progress).toBe(a); let n = 0; while (!v.spread(0.016) && n++ < 500); expect(v.progress).toBe(1) })
+  it('finds the tree under a finger', () => { const ray = (x: number, y: number) => new THREE.Ray(new THREE.Vector3(1.2, 5, 27), new THREE.Vector3(x - 1.2, y - 5, -27).normalize()); expect(touchTree(ray(0, 12))).not.toBeNull(); expect(touchTree(ray(26, 20))).toBeNull() })
+  it('sings eleven notes', () => { expect(TUNE).toHaveLength(11) })
+})
 describe('flight', () => {
   it('puts every gift within reach, one side after the other', () => { const L = slots(14); expect(L).toHaveLength(14); L.forEach((s, i) => { expect(Math.abs(s.x)).toBeLessThanOrEqual(REACH.x); expect(Math.abs(s.y)).toBeLessThanOrEqual(REACH.y); expect(Math.sign(s.x)).toBe(i % 2 ? 1 : -1); if (i) expect(s.u).toBeGreaterThan(L[i - 1].u) }) })
   it('needs some steering: nobody catches everything by doing nothing', () => { expect(slots(14).filter(s => Math.hypot(s.x, s.y) < CATCH).length).toBeLessThan(9) })

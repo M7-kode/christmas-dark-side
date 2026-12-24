@@ -8,7 +8,7 @@ import { scan, writing } from '../world/props'
 import { Bursts } from '../tree/baubles'
 import { Bear } from '../workshop/stations'
 import { Elf, ELVES } from '../characters/elf'
-import { DEER, Reindeer } from '../characters/reindeer'
+import { herd, type Reindeer } from '../characters/reindeer'
 import { mat, type Performer } from '../characters/kit'
 import { Flight } from './flight'
 import { HEADING, PAD, RAMP, rampY, Runway, snowY, WAY } from './runway'
@@ -32,7 +32,7 @@ export class Disaster {
   async build(cam: THREE.Camera) {
     const s = this.scene, q = this.q, low = q.light; s.fog = new THREE.FogExp2('#18274a', 0.0165); const moon = makeMoon(); s.add(makeSky(), moon.group); this.runway = new Runway(q); s.add(this.runway.group); await breathe(); this.snow = makeSnow(Math.round(q.snow * 3)); s.add(this.snow, this.bursts.points)
     this.sleigh = new Sleigh(low); await breathe(); this.flight = new Flight(q); this.train.add(this.sleigh.group); s.add(this.train); await breathe()
-    for (const k of ['burnout', 'syndic', 'vertigo'] as const) { const d = new Reindeer(DEER[k], q.sculpt * 0.85, q.fur); d.target = this.eyeTarget; this.deer.push(d); s.add(d.group); await breathe() }
+    for (const k of ['burnout', 'syndic', 'vertigo'] as const) { const d = herd(k, q); d.target = this.eyeTarget; this.deer.push(d); s.add(d.group); await breathe() }
     this.ressort = new Elf(ELVES.ressort, q.sculpt * 0.9); s.add(this.ressort.group); await breathe(); this.bear = new Bear(q.sculpt * 0.85); this.bear.group.scale.setScalar(0.72); this.bear.group.position.set(0, 0.86, 1.72); this.bear.target = this.ressort.target = this.eyeTarget; this.train.add(this.bear.group); await breathe()
     this.props(); this.avalanche(low); this.lights()
     // The same cast will fly under other lights: their shaders are prepared now, not on camera.

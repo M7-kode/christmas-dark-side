@@ -34,6 +34,11 @@ async function boot() {
     2: { wait: 'Digestion en cours…', fail: 'L’atelier refuse de s’ouvrir.', async build(ready) { const [{ Workshop }, { WorkshopDirector }] = await Promise.all([import('./workshop/workshop'), import('./workshop/director')]), w = new Workshop(q, renderer, stage); await w.build(); await ready(); const d = new WorkshopDirector(w, post, rig, mixer, ui); dev({ w, shop: d }); return d } },
     3: { wait: 'Le jury cherche ses chaises…', fail: 'Le tribunal est introuvable.', async build(ready) { const [{ Court }, { CourtDirector }] = await Promise.all([import('./court/court'), import('./court/director')]), c = new Court(q, renderer, stage); await c.build(); await ready(); const d = new CourtDirector(c, post, rig, mixer, ui); dev({ c, court: d }); return d } },
     4: { wait: 'Dégivrage du traîneau…', fail: 'La piste est fermée.', async build(ready) { const [{ Disaster }, { DisasterDirector }] = await Promise.all([import('./disaster/disaster'), import('./disaster/director')]), z = new Disaster(q, renderer, stage); await z.build(cam); await ready(); const d = new DisasterDirector(z, post, rig, mixer, ui); dev({ z, sky: d }); return d } },
+    5: { wait: 'Quelque chose remue sous l’écorce…', fail: 'Le sapin ne répond plus.', async build(ready) { const [{ Magic }, { MagicDirector }] = await Promise.all([import('./magic/magic'), import('./magic/director')]), g = new Magic(q, renderer, stage); await g.build(cam); await ready(); const d = new MagicDirector(g, post, rig, mixer, ui, photo); dev({ g, magic: d }); return d } },
+  }
+  /** One frame at a chosen size, copied before the browser throws it away. */
+  const photo = (w: number, h: number) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; canvas.width = w; canvas.height = h; renderer.setViewport(0, 0, w, h); post.resize(w, h, w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); ui.clearGlass(post); renderer.info.reset(); post.render(dir.scene, cam); c.getContext('2d')!.drawImage(canvas, 0, 0); resize(); return c
   }
   const prepare = (n: number) => { const x = LATER[n]; if (!built.has(n)) built.set(n, x.build(() => settled(25000, k => { if (going) ui.loading(`${x.wait} ${Math.round(k * 100)} %`) })).then(async d => { await renderer.compileAsync(d.scene, cam).catch(() => {}); return d }).catch(e => { built.delete(n); throw e })); return built.get(n)! }
   const enterAct = async (n: number, sound: boolean) => {
@@ -74,12 +79,12 @@ async function boot() {
 
   let last = performance.now()
   const frame = (dt: number) => {
-    U.time.value += dt; gust = damp(gust, 0, 1.6, dt); U.gust.value = damp(U.gust.value, gust, 5, dt); rig.mouse.copy(mouse)
+    U.time.value += dt; U.pulse.value = U.time.value * 2.6; gust = damp(gust, 0, 1.6, dt); U.gust.value = damp(U.gust.value, gust, 5, dt); rig.mouse.copy(mouse)
     rig.update(dt); cam.updateMatrixWorld(); dir.tick(dt, cam, mouse); if (!drag || drag.moved < 9) dir.hover(ndc.x > 1 ? null : pick())
     post.final.uniforms.time.value = U.time.value; ui.syncGlass(post, dt, mouse.x, mouse.y); renderer.info.reset(); post.render(dir.scene, cam)
   }
   await renderer.compileAsync(stage.scene, cam).catch(() => {}); frame(0.016); ui.set('threshold'); secondWave()
-  renderer.setAnimationLoop(now => { const dt = Math.min(0.1, (now - last) / 1000); if (!document.hidden && gov.tick((now - last) / 1000)) { resize(); sessionStorage.setItem('noel.scale', gov.scale.toFixed(2)) }; last = now; if (document.body.dataset.state !== 'end') frame(dt) })
+  renderer.setAnimationLoop(now => { const dt = Math.min(0.1, (now - last) / 1000); if (!document.hidden && gov.tick((now - last) / 1000)) { resize(); sessionStorage.setItem('noel.scale', gov.scale.toFixed(2)) }; last = now; if (document.body.dataset.state !== 'end' || document.body.classList.contains('live')) frame(dt) })
   if (import.meta.env.DEV) Object.assign(window, { noel: { stage, rig, get dir() { return dir }, enterAct, cam, U, gov, q, gpu, auto, renderer, mixer, frame, THREE } })
 }
 void boot().catch(e => { console.error(e); ui.fatal('Un lutin a débranché quelque chose.', 'La scène n’a pas pu se charger. Recharge la page.') })

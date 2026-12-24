@@ -27,11 +27,11 @@ export function makeGarland(bulbs: Bulb[]) {
   const g = new THREE.Group(), geo = new THREE.IcosahedronGeometry(0.105, 2); geo.scale(1, 1.35, 1)
   const mat = new THREE.ShaderMaterial({
     uniforms: baseUniforms(),
-    vertexShader: /* glsl */`attribute vec4 iCol; varying vec3 vC, vN; varying float vD; ${HEAD}
+    vertexShader: /* glsl */`attribute vec4 iCol; varying vec3 vC, vN; varying float vD, vL; ${HEAD}
       void main(){ vec4 w = modelMatrix*instanceMatrix*vec4(position,1.0); w.x += sin(uTime*21.0+iCol.w*60.0)*0.1*uShake;
-        float wave = 0.5+0.5*sin(uTime*2.6 - w.y*0.55 + 1.0), own = 0.62+0.38*sin(uTime*1.7+iCol.w*6.283);
-        vC = iCol.rgb*(0.05 + uGlow*mix(own, 0.15+1.9*wave*wave, uSync)*5.5); vN = normalize(mat3(viewMatrix)*mat3(instanceMatrix)*normal); vec4 mv = viewMatrix*w; vD = -mv.z; gl_Position = projectionMatrix*mv; }`,
-    fragmentShader: /* glsl */`varying vec3 vC, vN; varying float vD; ${HEAD} void main(){ float f = clamp(vN.z,0.0,1.0); vec3 c = vC*(0.35+0.9*f*f) + vec3(min(uGlow,1.0))*pow(f,8.0)*0.9; gl_FragColor = vec4(applyFog(c, vD*0.6), 1.0); }`,
+        float wave = 0.5+0.5*sin(uPulse - w.y*0.55 + 1.0), own = 0.62+0.38*sin(uTime*1.7+iCol.w*6.283);
+        vL = uGlow*lit(w.xyz); vC = iCol.rgb*(0.05 + vL*mix(own, 0.15+1.9*wave*wave, uSync)*5.5); vN = normalize(mat3(viewMatrix)*mat3(instanceMatrix)*normal); vec4 mv = viewMatrix*w; vD = -mv.z; gl_Position = projectionMatrix*mv; }`,
+    fragmentShader: /* glsl */`varying vec3 vC, vN; varying float vD, vL; ${HEAD} void main(){ float f = clamp(vN.z,0.0,1.0); vec3 c = vC*(0.35+0.9*f*f) + vec3(min(vL,1.0))*pow(f,8.0)*0.9; gl_FragColor = vec4(applyFog(c, vD*0.6), 1.0); }`,
   })
   const m = new THREE.InstancedMesh(geo, mat, bulbs.length), M = new THREE.Matrix4(), col = new Float32Array(bulbs.length * 4)
   bulbs.forEach((b, i) => { m.setMatrixAt(i, M.makeRotationZ((b.phase - 0.5) * 1.2).setPosition(b.p)); b.c.toArray(col, i * 4); col[i * 4 + 3] = b.phase })
