@@ -59,8 +59,8 @@ export function makeLampPosts(n: number) {
 /** Wrapped box with real ribbon loops. */
 export function makeParcel(w: number, h: number, d: number, a: THREE.Material, b: THREE.Material) {
   const p = new THREE.Group(), bx = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), a); bx.position.y = h / 2; bx.castShadow = true
-  const r1 = new THREE.Mesh(new THREE.BoxGeometry(w * 1.012, h * 1.012, d * 0.14), b), r2 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.14, h * 1.013, d * 1.012), b); r1.position.y = r2.position.y = h / 2; p.add(bx, r1, r2)
-  const bow: THREE.BufferGeometry[] = []; for (let i = 0; i < 5; i++) { const g = new THREE.TorusGeometry(w * 0.15, w * 0.035, 6, 14); g.scale(1, 1, 2).rotateZ(0.7).translate(w * 0.13, h + w * 0.12, 0).rotateY(i * 1.257); bow.push(g) }
+  p.add(bx)
+  const bow: THREE.BufferGeometry[] = [new THREE.BoxGeometry(w * 1.012, h * 1.012, d * 0.14).translate(0, h / 2, 0), new THREE.BoxGeometry(w * 0.14, h * 1.013, d * 1.012).translate(0, h / 2, 0)]; for (let i = 0; i < 5; i++) { const g = new THREE.TorusGeometry(w * 0.15, w * 0.035, 6, 14); g.scale(1, 1, 2).rotateZ(0.7).translate(w * 0.13, h + w * 0.12, 0).rotateY(i * 1.257); bow.push(g) }
   p.add(new THREE.Mesh(mergeGeometries(bow)!, b)); return p
 }
 

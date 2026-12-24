@@ -34,7 +34,7 @@ export class Stage {
   /** Where actors look when they address the visitor. */
   eyeTarget = new THREE.Vector3(); private clearing!: ReturnType<typeof makeClearing>; private key!: THREE.SpotLight; private mouthLight!: THREE.PointLight; private hemi!: THREE.HemisphereLight; private moonLight!: THREE.DirectionalLight; private peekT = 0; private v = new THREE.Vector3(); private spots: Spot[] = []; private hidden = { p: surface(tAtY(4.6), 0.86, 1.06), a: 0.86 }
   /** True while another act has taken the cast away. */
-  borrowed = false
+  borrowed = false; private odd = false; private skipped = 0
   constructor(private q: Quality, public post: Post, private renderer: THREE.WebGLRenderer) {}
 
   async build() {
@@ -92,7 +92,7 @@ export class Stage {
     if (near) { this.santa.update(dt); if (this.pignon.group.visible) this.pignon.update(dt) }
     this.peekT = Math.max(0, this.peekT - dt); const V = this.vinaigrette, hang = this.peekT > 0 ? 1 : 0, seen = (Math.sin(t * 0.37) > -0.2 ? 0.7 : 0.15); if (near && V.group.visible) { const k = damp(V.group.userData.k ?? 0, Math.max(hang, seen), 5, dt); V.group.userData.k = k; V.target = this.eyeTarget; const r = -0.75 + k * 1.0; V.group.rotation.z = Math.sin(t * 1.1) * 0.05; V.group.position.set(this.hidden.p.x + Math.sin(this.hidden.a) * r, this.hidden.p.y, this.hidden.p.z + Math.cos(this.hidden.a) * r); V.update(dt) }
     this.star.swing.rotation.set(Math.sin(t * 0.8) * 0.05, 0, Math.sin(t * 0.63) * 0.09 + U.shake.value * Math.sin(t * 9) * 0.3); this.star.body.rotation.y = Math.sin(t * 0.5) * 0.7
-    if (cam.position.z < 40) this.baubles.update(t, dt)
+    this.skipped += dt; if (cam.position.z < 40 && (this.q.tier !== 'mini' || (this.odd = !this.odd))) { this.baubles.update(t, this.skipped); this.skipped = 0 }
     this.worlds.forEach((w, i) => { w.vel += -w.ang * 9 * dt; w.vel *= Math.exp(-dt * 1.2); w.ang += w.vel * dt; w.swing.rotation.z = w.ang * 0.4 + Math.sin(t * 0.9 + i) * 0.022 + U.shake.value * Math.sin(t * 8 + i) * 0.12; w.d.group.visible = cam.position.distanceToSquared(w.center) < (this.q.tier === 'mini' ? 330 : 1100) && this.v.copy(cam.position).sub(w.center).normalize().dot(w.out) > -0.3; if (w.d.group.visible && (focus < 0 || focus === i)) w.d.update(t + i * 7, dt, i === focus ? 1 : 0) })
     this.clearing.update(t); this.bursts.update(dt)
     const fl = 0.9 + 0.1 * Math.sin(t * 7.3) * Math.sin(t * 3.1), g = Math.min(1, U.glow.value); this.mouthLight.intensity = (7 + 42 * U.maw.value) * fl * (0.25 + 0.75 * g); this.key.intensity = 58 * (0.18 + 0.82 * g); this.hemi.intensity = 0.22 + 0.2 * U.moon.value; this.moonLight.intensity = 1.7 * U.moon.value; void this.face

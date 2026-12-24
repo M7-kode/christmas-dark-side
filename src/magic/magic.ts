@@ -42,7 +42,7 @@ export class Magic {
   detach() {
     const s = this.stage, S = s.santa.group; gsap.killTweensOf([this, U.glow, U.sync, U.maw, U.eyes, U.smile, U.lift, s.baubles.drift]); for (const c of [...this.cast, this.bear, ...this.gifts.map(g => ({ group: g.g }))]) gsap.killTweensOf([c.group.position, c.group.rotation, c.group.scale])
     for (const c of [s.santa, s.pignon, ...this.deer]) { c.group.scale.setScalar(1); c.group.rotation.set(0, 0, 0) } if (this.saved) { S.position.copy(this.saved.p); S.rotation.copy(this.saved.r) }
-    for (const d of this.deer) { d.gallop = 0; d.group.removeFromParent(); d.group.visible = true; d.group.scale.setScalar(SIZES.get(d) ?? 1) } s.scene.remove(this.bear.group, this.loot); U.mask.value = this.white; s.reset(); U.eyes.value = 0; U.wind.value = 0.35
+    for (const d of this.deer) { d.gallop = 0; d.group.removeFromParent(); d.group.visible = true; d.face(true); d.group.scale.setScalar(SIZES.get(d) ?? 1) } s.scene.remove(this.bear.group, this.loot); U.mask.value = this.white; s.reset(); U.eyes.value = 0; U.wind.value = 0.35
   }
   /** Everybody's place on the snow. */
   spot(i: number) { if (i === 0) return { p: this.saved!.p, ry: this.saved!.r.y }; if (i === 1) { const S = this.saved!.p, x = S.x + 2.45, z = S.z + 1; return { p: V(x, groundY(x, z), z), ry: -0.5 } } const [x, z, ry] = MEADOW[i - 2]; return { p: V(x, groundY(x, z), z), ry } }
@@ -62,6 +62,7 @@ export class Magic {
   update(dt: number) {
     if (this.aloft > 0) { this.angle += dt * 0.42; this.deer.forEach((d, i) => { const a = -0.6 + this.angle - i * 0.30, k = Math.min(1, Math.max(0, this.aloft * 1.5 - i * 0.25)), e = k * k * (3 - 2 * k), { p, ry } = this.spot(i + 2); this.lane(a, this.p); this.lane(a + 0.05, this.q); const o = d.group, yaw = Math.atan2(this.q.x - this.p.x, this.q.z - this.p.z), climb = Math.atan2(this.q.y - this.p.y, Math.hypot(this.q.x - this.p.x, this.q.z - this.p.z)); o.position.lerpVectors(p, this.p, e); o.position.y += Math.sin(e * Math.PI) * 2; const turn = Math.atan2(Math.sin(yaw - ry), Math.cos(yaw - ry)); o.rotation.set(-climb * e, ry + turn * Math.min(1, e * 3), -0.22 * e, 'YXZ'); d.gallop = Math.min(1, k * 4); if (k > 0) { d.stance = 'stand'; d.mood = 'wired' } }) }
     for (const c of [...this.deer, this.bear]) if (c.group.visible = c.group.scale.x > 0.01) c.update(dt)
+    if (this.q0.tier === 'mini') for (const d of this.deer) d.face(this.aloft < 0.5)
     for (const g of this.gifts) g.g.visible = g.g.scale.x > 0.01; if (this.stage.pignon.group.scale.x < 0.01) this.stage.pignon.group.visible = false; else this.stage.pignon.group.visible = true
   }
 }

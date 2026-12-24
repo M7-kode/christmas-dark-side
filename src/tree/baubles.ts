@@ -66,7 +66,9 @@ export class Bursts {
     for (let k = 0; k < n; k++) { const i = this.i = (this.i + 1) % this.n, a = Math.random() * 6.283, z = Math.random() * 2 - 1, r = Math.sqrt(1 - z * z), s = (o.speed ?? 2) * (0.3 + Math.random()), sp = o.spread ?? 0.1
       this.pos.set([p.x + (Math.random() - 0.5) * sp, p.y + (Math.random() - 0.5) * sp, p.z + (Math.random() - 0.5) * sp], i * 3); this.vel.set([Math.cos(a) * r * s, z * s + 0.6, Math.sin(a) * r * s], i * 3); this.col.set([color.r, color.g, color.b, 1], i * 4); this.life[i] = (o.life ?? 1.3) * (0.6 + Math.random() * 0.7); this.grav[i] = o.grav ?? 1.5; this.size[i] = (o.size ?? 0.07) * (0.5 + Math.random()) }
   }
+  private asleep = false
   update(dt: number) {
+    const busy = this.life.some(l => l > 0); if (!busy && this.asleep) return; this.asleep = !busy; this.points.visible = busy // one last upload, then silence
     for (let i = 0; i < this.n; i++) { if (this.life[i] <= 0) { if (this.pos[i * 3 + 1] > -900) this.pos[i * 3 + 1] = -999; continue } this.life[i] -= dt; const j = i * 3; this.vel[j + 1] -= this.grav[i] * dt; const f = Math.exp(-dt * 1.4); this.vel[j] *= f; this.vel[j + 2] *= f; for (let k = 0; k < 3; k++) this.pos[j + k] += this.vel[j + k] * dt; this.col[i * 4 + 3] = Math.min(1, this.life[i] * 2) }
     for (const a of ['position', 'c', 's']) this.points.geometry.attributes[a].needsUpdate = true
   }

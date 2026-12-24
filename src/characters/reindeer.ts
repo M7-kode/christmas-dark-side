@@ -57,9 +57,12 @@ export class Reindeer extends Performer {
       const A = k.antler, tube = (p: number[][], r: number) => part(taperTube(p.map(q => V(q[0] * s * A, q[1] * A, q[2] * A)), t => r * (1 - t * 0.72), 12, 7), horn)
       this.horns.add(tube([[0, 0, 0], [0.13, 0.2, -0.10], [0.33, 0.42, -0.16], [0.36, 0.72, -0.04], [0.24, 0.98, 0.10]], 0.047), tube([[0.06, 0.11, -0.05], [0.10, 0.2, 0.12], [0.07, 0.34, 0.26]], 0.031), tube([[0.33, 0.44, -0.16], [0.5, 0.56, -0.12], [0.57, 0.74, -0.03]], 0.03), tube([[0.36, 0.70, -0.05], [0.5, 0.84, 0.02], [0.52, 0.99, 0.10]], 0.026), tube([[0.3, 0.88, 0.04], [0.16, 0.96, 0.17]], 0.02))
     }
-    this.horns.position.set(0, 0.2, -0.05); for (const [i, h] of this.horns.children.entries()) h.position.x = i < 5 ? -0.09 : 0.09; this.skull.add(this.horns)
+    this.horns.position.set(0, 0.2, -0.05); { const all = (this.horns.children as THREE.Mesh[]).map((h, i) => h.geometry.translate(i < 5 ? -0.09 : 0.09, 0, 0)); this.horns.clear(); this.horns.add(part(merge(all), horn)) } // ten tubes, one draw call
+    this.skull.add(this.horns)
     this.head.position.set(0, 0.74, 0.44); this.skull.scale.setScalar(1.28); this.head.add(this.skull); this.neck.add(this.head); this.group.add(this.body); this.group.scale.setScalar(k.size)
   }
+  /** Seen from afar on a phone, a face is six pixels and twenty draw calls. */
+  face(v: boolean) { for (const e of this.eyes) e.group.visible = v; for (const b of this.brows) b.visible = v; this.cavity.visible = v }
   /** Skips the easing, for cuts. */
   snap() { Object.assign(this.j, STANCES[this.stance]) }
   protected pose(f: { brow: number; tilt: number; smile: number; jitter: number }, open: number, dt: number) {
