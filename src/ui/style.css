@@ -68,3 +68,5 @@ button { font:inherit; color:inherit; background:none; border:0; cursor:pointer 
 @media (min-aspect-ratio:1/1) { .aside .sub, .aside .choice { left:78%; width:min(560px,40vw) } }
 .found[data-kind=seal] button { opacity:.88 }
 @media (max-aspect-ratio:1/1) { .aside .found { visibility:hidden } }
+/* Three choices take two rows on a narrow phone. */
+@media (max-width:640px) { .sub:has(~ .choice.on button:nth-child(3):not([hidden])) { bottom:calc(13vh + 146px + env(safe-area-inset-bottom)) } }
